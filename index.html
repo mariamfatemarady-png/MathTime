@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math with Fatema | Learn, Play & Grow</title>
+<meta name="description" content="Free maths games for primary and middle-school learners: times tables, fractions, shapes, decimals, algebra and rounding.">
+<meta name="theme-color" content="#e4ebdd">
+<meta property="og:title" content="Math with Fatema">
+<meta property="og:description" content="Six free maths games with pictures that explain every answer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2320312d'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%23ffb84d' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sage:#e4ebdd;--sage-deep:#cbd8c1;--ink:#20312d;--soft:#4b5d55;--paper:#fbfcf9;--white:#fff;
+  --blue:#3a86ff;--orange:#ff9f1c;--teal:#2a9d8f;--coral:#e76f51;--purple:#8e6cbe;
+  --good:#17695d;--bad:#a93a1d;
+  --display:"Grandstander",ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --body:"Andika","Trebuchet MS","Segoe UI",sans-serif;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--body);overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+[tabindex="-1"]:focus{outline:0}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,42px)}
+.wrap{max-width:1140px;margin:0 auto;padding-inline:22px}
+[hidden]{display:none!important}
+
+/* header and hero */
+header{background:var(--sage)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
+.logo{font:800 21px/1 var(--display);color:var(--ink);text-decoration:none}
+nav div{display:flex;gap:4px}
+nav div a{color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;padding:10px 12px;border-radius:10px}
+nav div a:hover{background:var(--sage-deep)}
+.hero{display:grid;grid-template-columns:1fr 1.02fr;gap:52px;align-items:center;padding-block:34px 62px}
+h1{font-size:clamp(42px,6vw,74px);line-height:.98}
+h1 span{display:block}
+.hero p.lead{margin:20px 0 26px;font-size:19px;color:var(--soft);max-width:30em}
+.btn{border:0;border-radius:14px;padding:13px 22px;min-height:50px;background:var(--ink);color:#fff;font-weight:700;transition:transform .15s}
+.btn:active{transform:scale(.95)}
+.btn:hover{background:#31473f}
+.btn.quiet{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.quiet:hover{background:#20312d14}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+
+.board{background:var(--white);border-radius:30px;padding:26px;min-width:0}
+.board-q{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.board-q b{font:800 clamp(32px,5vw,46px)/1 var(--display);font-variant-numeric:tabular-nums}
+.board-q span{color:var(--soft)}
+.dots{display:grid;grid-auto-flow:column;gap:clamp(4px,1vw,9px);justify-content:center;margin:auto}
+.dot{width:var(--d,30px);aspect-ratio:1;border-radius:50%;background:var(--c,var(--blue));transition:transform .5s var(--spring),background .3s}
+.dots.drop .dot{animation:drop .65s var(--spring) both;animation-delay:calc(var(--i)*22ms)}
+.dots.wave .dot{animation:wave .6s ease-in-out both;animation-delay:calc(var(--w)*45ms)}
+.dots.split .dot.r{transform:translateX(12px);background:var(--orange)}
+.dots.split .dot.l{transform:translateX(-12px)}
+@keyframes drop{from{transform:translateY(-260px);opacity:0}}
+@keyframes wave{40%{transform:translateY(-14px) scale(1.12);background:var(--orange)}}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.pick{border:0;background:var(--sage);border-radius:16px;min-height:60px;font:800 26px/1 var(--display);padding:8px;transition:transform .15s,background .2s}
+.pick:hover:not(:disabled){background:var(--sage-deep)}
+.pick:active:not(:disabled){transform:scale(.94)}
+.pick:disabled{cursor:default}
+.pick.ok{background:var(--good);color:#fff;animation:pop .45s var(--spring)}
+.pick.no{background:#f7d9d0;color:var(--bad);animation:shake .4s}
+.say{min-height:3.2em;margin-top:14px;font-weight:700}
+.good{color:var(--good)}.bad{color:var(--bad)}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.07)}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+
+/* games */
+#games{padding-block:66px 58px}
+.sub{color:var(--soft);margin-top:10px;max-width:60ch}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}
+.chip{border:0;border-radius:99px;background:var(--sage);padding:9px 17px;min-height:44px;font-weight:700}
+.chip:hover{background:var(--sage-deep)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:30px 22px}
+.game{border:0;background:none;padding:0;text-align:left;display:block;border-radius:24px}
+.art{height:168px;border-radius:24px;background:var(--t);display:grid;place-items:center;overflow:hidden;margin-bottom:14px;transition:border-radius .35s}
+.game:hover .art{border-radius:24px 24px 64px 24px}
+.art svg{width:220px;height:130px;overflow:visible}
+.game h3{font-size:23px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.game p{color:var(--soft);margin-top:5px}
+.mini{font-size:17px;letter-spacing:1px;color:#b56a00;white-space:nowrap}
+.game.in{animation:cardin .4s var(--spring)}
+@keyframes cardin{from{transform:scale(.9);opacity:0}}
+.art *{transform-box:fill-box;transform-origin:center}
+.run .a-pop{animation:apop .5s var(--spring) both;animation-delay:calc(var(--i)*40ms)}
+@keyframes apop{from{transform:scale(0)}}
+.run .a-fill{transform-origin:left;animation:afill .4s ease-out both;animation-delay:calc(var(--i)*.28s)}
+@keyframes afill{from{transform:scaleX(0)}}
+.a-draw{stroke-dasharray:1}
+.run .a-draw{animation:adraw 1.5s ease-in-out both}
+@keyframes adraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.run .a-slide{animation:aslide 1.3s cubic-bezier(.6,0,.2,1) both}
+@keyframes aslide{from{transform:translateX(-110px)}}
+.run .a-tilt{animation:atilt 1.9s ease-out both}
+.run .a-pan{animation:atilt 1.9s ease-out reverse both}
+.a-tilt{transform-box:view-box!important;transform-origin:110px 30px!important}
+@keyframes atilt{0%{transform:rotate(-13deg)}30%{transform:rotate(9deg)}55%{transform:rotate(-5deg)}78%{transform:rotate(2deg)}100%{transform:none}}
+.run .a-hop{animation:ahop 1.5s ease-in-out both}
+@keyframes ahop{0%{transform:translate(-54px,0)}17%{transform:translate(-45px,-34px)}33%{transform:translate(-36px,0)}50%{transform:translate(-27px,-34px)}66%{transform:translate(-18px,0)}83%{transform:translate(-9px,-34px)}100%{transform:none}}
+
+/* play area */
+.play{background:var(--sage);padding-block:62px}
+.play-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:26px}
+.stats{display:flex;gap:28px}
+.stats div{display:flex;align-items:baseline;gap:8px}
+.stats b{font:800 34px/1 var(--display);font-variant-numeric:tabular-nums}
+.bump{animation:pop .45s var(--spring)}
+.stage{background:var(--white);border-radius:30px;padding:26px clamp(18px,4vw,44px) 34px;--c:var(--blue)}
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.stage-top h3{font-size:24px}
+.sound{border:0;background:var(--sage);border-radius:12px;min-height:44px;padding:6px 14px;font-weight:700;font-size:15px}
+.track{position:relative;height:62px;margin:14px 12px 10px}
+.track::before{content:"";position:absolute;left:0;right:0;top:34px;height:4px;border-radius:4px;background:var(--sage-deep)}
+.track i{position:absolute;top:34px;left:0;height:4px;border-radius:4px;background:var(--c)}
+.track span{position:absolute;top:42px;transform:translateX(-50%);font-size:13px;color:var(--soft);line-height:1.4}
+.hopper{position:absolute;top:12px;width:26px;height:26px;margin-left:-13px;transition:left .5s ease-in-out}
+.hopper b{display:block;width:26px;height:26px;border-radius:50%;background:var(--c);border:4px solid var(--ink)}
+.hopper.hop b{animation:hop .5s ease-out}
+@keyframes hop{45%{transform:translateY(-22px) scaleY(1.12)}85%{transform:scaleY(.82) translateY(3px)}}
+.panel{min-height:370px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.panel>p{max-width:46ch}
+.levels{display:flex;gap:8px;margin:22px 0;flex-wrap:wrap;justify-content:center;border:0;padding:0}
+.q{font:800 clamp(27px,4.6vw,42px)/1.25 var(--display);text-wrap:balance;font-variant-numeric:tabular-nums}
+.enter{animation:qin .35s ease-out}
+@keyframes qin{from{transform:translateX(36px);opacity:0}}
+.visual{width:100%;max-width:520px;min-height:130px;display:grid;place-items:center;margin:12px 0}
+.visual:empty{min-height:20px}
+.visual svg{width:100%;max-height:210px;overflow:visible}
+.visual text{font-family:var(--display);font-weight:800;fill:var(--ink)}
+.stage .dot{--d:clamp(13px,3.4vw,20px)}
+form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.answer{width:150px;min-height:56px;border:3px solid var(--ink);border-radius:16px;font:800 26px/1 var(--display);text-align:center;background:#fff;appearance:textfield;-moz-appearance:textfield}
+.answer::-webkit-inner-spin-button{appearance:none}
+.answer.no{animation:shake .4s;border-color:var(--bad)}
+.answer.ok{border-color:var(--good);background:#e2f3ee}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(130px,220px));gap:10px;justify-content:center;width:100%}
+.opts .pick{font-size:22px;min-height:66px;padding:10px 14px}
+.frac{display:inline-grid;text-align:center;vertical-align:middle;line-height:1.12;margin-inline:.12em}
+.frac i{font-style:normal;padding-inline:.22em}.frac i+i{border-top:3px solid currentColor}
+.bar{display:flex;width:100%;height:16px;border-radius:5px;overflow:hidden;margin-top:9px;gap:2px;transform-origin:left;animation:afill .5s ease-out}
+.bar.big{height:54px;border-radius:12px;margin:0}
+.bar u{flex:1;background:#fff;box-shadow:inset 0 0 0 1px #20312d55}.bar u.f{background:var(--purple);box-shadow:none}
+.visual .bar u{background:#eee8f6;box-shadow:none}.visual .bar u.f{background:var(--purple)}
+.fb{min-height:3.4em;margin:14px 0 8px;font-weight:700;max-width:46ch}
+.beam,.pan{transition:transform .8s var(--spring)}
+.drawn{stroke-dasharray:1;animation:adraw .9s ease-out both}
+.landing{animation:land .6s var(--spring) both}
+@keyframes land{from{transform:translateY(-60px);opacity:0}}
+.stars{display:flex;gap:8px;margin-bottom:14px}
+.stars svg{width:70px;height:70px;fill:var(--sage-deep)}
+.stars svg.on{fill:var(--orange);animation:star .6s var(--spring) both;animation-delay:calc(var(--i)*.22s)}
+@keyframes star{from{transform:scale(0) rotate(-120deg)}}
+.missed{list-style:none;padding:0;margin:16px 0 4px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.missed li{background:var(--sage);border-radius:12px;padding:6px 13px;font-weight:700}
+.fly{position:fixed;z-index:9;pointer-events:none;font:800 30px/1 var(--display)}
+
+#about{padding-block:66px}
+#about p{margin-top:14px;max-width:62ch;color:var(--soft);font-size:18px}
+footer{background:var(--ink);color:#edf4ec;padding-block:26px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+footer button{background:none;border:0;color:#cfe3da;text-decoration:underline;text-underline-offset:4px;min-height:44px;font-size:15px}
+
+@media(max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:20px 44px}
+  .games{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  nav{padding-block:12px}.logo{font-size:18px}
+  nav div{gap:0}nav div a{padding:10px 7px;font-size:15px}
+  nav div a:last-child{display:none}
+  .games{grid-template-columns:1fr;gap:26px}
+  .board{padding:20px}.board,.stage{border-radius:24px}
+  #games,.play,#about{padding-block:46px}
+  .dot{--d:clamp(17px,6.4vw,26px)}
+  .opts{grid-template-columns:1fr 1fr}
+  .track span:nth-of-type(even){display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <nav aria-label="Main"><a class="logo" href="#top">Math with Fatema</a>
+    <div><a href="#games">Games</a><a href="#practice">Practice</a><a href="#about">About</a></div></nav>
+  <section class="hero" id="top">
+    <div>
+      <h1><span>Think.</span><span>Play.</span><span>Become a Math Star!</span></h1>
+      <p class="lead">Six maths games for primary and middle-school learners. When an answer is tricky, a picture shows you why.</p>
+      <div class="row"><button class="btn" data-go="games">Explore the games</button><button class="btn quiet" data-go="practice">Start practising</button></div>
+    </div>
+    <div class="board" aria-label="Today's challenge">
+      <div class="board-q"><b id="dq"></b><span>Today's challenge</span></div>
+      <div id="ddots"></div>
+      <div class="picks" id="dpicks"></div>
+      <p class="say" id="dsay" aria-live="polite"></p>
+    </div>
+  </section>
+</div></header>
+
+<main>
+<section id="games"><div class="wrap">
+  <h2>Math Games Arcade</h2>
+  <p class="sub">Pick a game. Each one has three levels and stars to collect.</p>
+  <div class="filters" role="group" aria-label="Filter games by topic">
+    <button class="chip" data-f="all" aria-pressed="true">All games</button>
+    <button class="chip" data-f="number" aria-pressed="false">Number skills</button>
+    <button class="chip" data-f="fractions" aria-pressed="false">Fractions</button>
+    <button class="chip" data-f="geometry" aria-pressed="false">Geometry</button>
+    <button class="chip" data-f="algebra" aria-pressed="false">Algebra</button>
+  </div>
+  <div class="games" id="grid"></div>
+</div></section>
+
+<section class="play" id="practice"><div class="wrap">
+  <div class="play-head">
+    <div><h2>Quick Practice Zone</h2><p class="sub">Your stars are saved on this device.</p></div>
+    <div class="stats"><div><b id="points">0</b> points</div><div><b id="best">0</b> best streak</div></div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="stage-top"><h3 id="gname" tabindex="-1"></h3><button class="sound" id="sound" aria-pressed="false">Sound: off</button></div>
+    <div class="track" id="track" aria-hidden="true"></div>
+    <div class="panel" id="panel"></div>
+  </div>
+</div></section>
+
+<section id="about"><div class="wrap">
+  <h2>Math learning, with a little magic</h2>
+  <p>Math with Fatema brings classroom learning and playful practice together. Work through number skills, fractions, geometry and algebra at your own level, and see the idea behind each answer as you go.</p>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Made with ♥ for curious learners</span><button id="reset">Clear my saved stars</button></div></footer>
+<noscript><p style="padding:22px">Turn on JavaScript in your browser to play the games.</p></noscript>
+
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const one=a=>a[R(0,a.length-1)];
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const go=id=>$(id).scrollIntoView({behavior:calm.matches?'auto':'smooth'});
+
+/* saved progress */
+const KEY='math-with-fatema';
+const blank=()=>({points:0,best:0,stars:{},sound:false});
+let save=blank();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')save={...save,...s,stars:{...(s.stars||{})}}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+
+/* sound */
+let ac;
+function tone(notes){if(!save.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;
+    g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
+
+/* pictures */
+function dots(a,b,cls=''){ // a columns of b
+  let h='';for(let i=0;i<a;i++)for(let j=0;j<b;j++)h+=`<div class="dot ${a>5?(i<5?'l':'r'):''}" style="--i:${i*b+(b-j)};--w:${i+j}"></div>`;
+  return `<div class="dots ${cls}" role="img" aria-label="${a} columns of ${b} dots" style="grid-template-rows:repeat(${b},auto)">${h}</div>`}
+const splitText=(a,b)=>a>5?`${a} × ${b} is 5 × ${b} plus ${a-5} × ${b}. That is ${5*b} + ${(a-5)*b}.`:`Count ${a} groups of ${b}.`;
+const frac=(p,q)=>`<span class="frac" role="img" aria-label="${p} over ${q}"><i>${p}</i><i>${q}</i></span>`;
+const bar=(p,q,c='')=>`<span class="bar ${c}" aria-hidden="true">${Array.from({length:q},(_,i)=>`<u class="${i<p?'f':''}"></u>`).join('')}</span>`;
+function line(lo,hi,marks,fmt=x=>x){ // number line with ten steps
+  const X=v=>20+(v-lo)/(hi-lo)*400;let s='<line x1="20" x2="420" y1="80" y2="80" stroke="#20312d" stroke-width="4" stroke-linecap="round"/>';
+  for(let i=0;i<=10;i++){const m=i%5===0;s+=`<line x1="${20+i*40}" x2="${20+i*40}" y1="${m?66:72}" y2="${m?94:88}" stroke="#20312d" stroke-width="${m?4:2}" stroke-linecap="round"/>`}
+  [0,5,10].forEach(i=>s+=`<text x="${20+i*40}" y="118" text-anchor="middle" font-size="17">${fmt(lo+(hi-lo)*i/10)}</text>`);
+  marks.forEach((m,i)=>{const x=X(m.v);s+=`<g class="landing" style="animation-delay:${i*.2}s"><circle cx="${x}" cy="80" r="10" fill="${m.c}" stroke="#20312d" stroke-width="3"/><text x="${x}" y="${m.up?28:54}" text-anchor="middle" font-size="19">${m.t}</text></g>`});
+  return `<svg viewBox="0 0 440 130" role="img" aria-label="Number line from ${fmt(lo)} to ${fmt(hi)}${marks.length?' showing '+marks.map(m=>m.t).join(' and '):''}">${s}</svg>`}
+function scale(m,b,c,tilt=0){
+  const L=[];for(let i=0;i<m;i++)L.push(['x','#ff9f1c',34]);if(b)L.push([b,'#e4ebdd',40]);
+  const w=L.reduce((s,l)=>s+l[2]+4,-4);let x=80-w/2,box='';
+  L.forEach(l=>{box+=`<rect x="${x}" y="${146-l[2]}" width="${l[2]}" height="${l[2]}" rx="7" fill="${l[1]}" stroke="#20312d" stroke-width="3"/><text x="${x+l[2]/2}" y="${146-l[2]/2+7}" text-anchor="middle" font-size="20">${l[0]}</text>`;x+=l[2]+4});
+  const pan=(cx,inner)=>`<g class="pan" style="transform-origin:${cx}px 50px;transform:rotate(${-tilt}deg)"><path d="M${cx} 50L${cx-62} 148M${cx} 50L${cx+62} 148" stroke="#20312d" stroke-width="2" opacity=".45"/>${inner}<path d="M${cx-70} 148h140" stroke="#20312d" stroke-width="7" stroke-linecap="round"/></g>`;
+  return `<svg viewBox="0 0 440 205" role="img" aria-label="Balance scale: ${m>1?m:''}x${b?' plus '+b:''} on the left, ${c} on the right"><path d="M220 44V192M170 194h100" stroke="#20312d" stroke-width="9" stroke-linecap="round"/><g class="beam" style="transform-origin:220px 44px;transform:rotate(${tilt}deg)"><path d="M80 50L220 40L360 50" fill="none" stroke="#e76f51" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>${pan(80,box)}${pan(360,`<rect x="332" y="96" width="56" height="50" rx="7" fill="#e4ebdd" stroke="#20312d" stroke-width="3"/><text x="360" y="129" text-anchor="middle" font-size="24">${c}</text>`)}</g><circle cx="220" cy="42" r="9" fill="#20312d"/></svg>`}
+function tiltScale(t){const b=document.querySelector('#panel .beam');if(!b)return;b.style.transform=`rotate(${t}deg)`;b.querySelectorAll('.pan').forEach(p=>p.style.transform=`rotate(${-t}deg)`)}
+const svgShape=(inner,label)=>`<svg viewBox="0 0 220 170" role="img" aria-label="${label}"><g fill="#ffe3b8" stroke="#20312d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
+const poly=pts=>`<polygon class="drawn" pathLength="1" points="${pts.map(p=>p.join()).join(' ')}"/>`;
+const reg=n=>{const o=Math.random()*6.28;return poly(Array.from({length:n},(_,i)=>[110+72*Math.cos(o+i*6.2832/n),85+72*Math.sin(o+i*6.2832/n)].map(v=>+v.toFixed(1))))};
+const lab=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="19" stroke="none">${t}</text>`;
+
+/* question makers: each returns prompt, picture, answer, hint, reason */
+const NAMES={3:'Triangle',4:'Quadrilateral',5:'Pentagon',6:'Hexagon',7:'Heptagon',8:'Octagon'};
+const near=(n,gaps)=>mix([n,...mix(gaps.map(g=>n+g).filter(v=>v>0&&v!==n)).slice(0,3)]);
+function shapeQ(lv){
+  if(lv===1){const n=one([3,4,5,6,7,8]),k=R(1,3);
+    if(k===1)return{key:'name'+n,q:'What is this shape called?',short:`${n}-sided shape`,v:svgShape(reg(n),'A shape with '+n+' sides'),opts:mix([n,...mix([3,4,5,6,7,8].filter(x=>x!==n)).slice(0,3)]).map(x=>NAMES[x]),a:NAMES[n],hint:'Trace around the edge and count the sides.',why:`It has ${n} sides, so it is a ${NAMES[n].toLowerCase()}.`};
+    const w=k===2?'sides':'corners';return{key:w+n,q:`How many ${w} does ${n===8?'an':'a'} ${NAMES[n].toLowerCase()} have?`,v:svgShape(reg(n),NAMES[n]),opts:near(n,[-2,-1,1,2]),a:n,hint:'Put a finger on one corner and count round until you are back.',why:`A ${NAMES[n].toLowerCase()} has ${n} sides and ${n} corners.`.replace('A oct','An oct')}}
+  if(lv===2){
+    if(R(0,1)){const d=one([25,40,55,70,90,90,110,125,140,155,180]),t=d<90?'Acute':d===90?'Right':d<180?'Obtuse':'Straight',r=d*Math.PI/180,x=110+90*Math.cos(r)*(d>90?1:.95),y=125-90*Math.sin(r);
+      const mark=d===90?'<path d="M110 105h20v20" fill="none" stroke-width="3"/>':`<path d="M138 125A28 28 0 0 0 ${(110+28*Math.cos(r)).toFixed(1)} ${(125-28*Math.sin(r)).toFixed(1)}" fill="none" stroke-width="3"/>`;
+      return{key:'ang'+d,q:'What type of angle is this?',short:`${d}° angle`,v:svgShape(`<path class="drawn" pathLength="1" fill="none" d="M205 125H110L${x.toFixed(1)} ${y.toFixed(1)}"/>${mark}`,`An angle of ${d} degrees`),opts:['Acute','Right','Obtuse','Straight'],a:t,hint:'Compare it with the corner of a book, which is 90°.',why:`This angle is ${d}°. Acute is under 90°, right is 90°, obtuse is between 90° and 180°, straight is 180°.`}}
+    const P=[
+      ['Which shape has 4 equal sides and 4 right angles?','Square',['Kite','Rectangle','Rhombus'],[[50,25],[170,25],[170,145],[50,145]],'A rhombus has equal sides and a rectangle has right angles. A square always has both.'],
+      ['How many pairs of parallel sides does a parallelogram have?',2,[0,1,4],[[65,35],[195,35],[155,135],[25,135]],'Opposite sides are parallel, which makes 2 pairs.'],
+      ['The angles inside any quadrilateral add up to…','360°',['180°','270°','540°'],[[40,50],[150,25],[190,135],[60,140]],'Cut it corner to corner to get 2 triangles. 2 × 180° = 360°.'],
+      ['How many lines of symmetry does a rectangle that is not a square have?',2,[0,1,4],[[25,45],[195,45],[195,125],[25,125]],'It folds in half across and down. The diagonals do not match up.'],
+      ['How many lines of symmetry does a square have?',4,[1,2,8],[[50,25],[170,25],[170,145],[50,145]],'Across, down and both diagonals make 4.'],
+      ['Which sides of a kite are equal?','Pairs next to each other',['Opposite sides','All four sides','None of them'],[[110,12],[165,65],[110,158],[55,65]],'A kite has two pairs of equal sides, and each pair meets at a corner.'],
+      ['What is always true of a rectangle?','4 right angles',['4 equal sides','No parallel sides','Only 1 right angle'],[[25,45],[195,45],[195,125],[25,125]],'Every corner of a rectangle is 90°.']];
+    const p=one(P);return{key:p[0],q:p[0],v:svgShape(poly(p[3]),'A quadrilateral'),opts:mix([p[1],...p[2]]),a:p[1],hint:'Look closely at the sides and corners in the picture.',why:p[4]}}
+  if(R(0,2)){const a=R(7,16)*5,b=R(7,15)*5,c=180-a-b; // true-to-angle triangle
+    const ta=Math.tan(a*Math.PI/180),tb=Math.tan(b*Math.PI/180);let w=170,h;const A=a*Math.PI/180,B=b*Math.PI/180,C=Math.PI-A-B;let s=w*Math.sin(B)/Math.sin(C);h=s*Math.sin(A);if(h>125){w*=125/h;s*=125/h;h=125}
+    const x0=110-w/2,ax=x0+s*Math.cos(A);
+    return{key:`tri${a}-${b}`,q:'Find the missing angle.',short:`180° − ${a}° − ${b}°`,v:svgShape(poly([[x0,142],[x0+w,142],[ax,142-h]])+lab(x0-4,166,a+'°')+lab(x0+w+4,166,b+'°')+lab(ax,132-h,'?'),`Triangle with angles ${a} and ${b} degrees and one missing`),opts:near(c,[-10,10,20,-5,5]).map(x=>x+'°'),a:c+'°',hint:'The three angles in a triangle add up to 180°.',why:`${a}° + ${b}° = ${a+b}°, and 180° − ${a+b}° = ${c}°.`}}
+  const n=R(4,8);return{key:'sum'+n,q:`What do the angles inside ${n===8?'an':'a'} ${NAMES[n].toLowerCase()} add up to?`,v:svgShape(reg(n),NAMES[n]),opts:near((n-2)*180,[-180,180,360,-90]).map(x=>x+'°'),a:(n-2)*180+'°',hint:'Draw lines from one corner to split it into triangles.',why:`It splits into ${n-2} triangles. ${n-2} × 180° = ${(n-2)*180}°.`}}
+
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const GAMES={
+ multiply:{name:'Multiplication Sprint',cat:'number',c:'#3a86ff',t:'#dbe8ff',timed:true,blurb:'How many times-table questions can you answer in 60 seconds?',
+  how:'You have 60 seconds. The clock stops if you slip, so you can look at the picture.',lv:['Up to 5 × 10','Up to 10 × 10','Up to 12 × 12'],
+  make(l){const a=R(2,[5,10,12][l-1]),b=R(2,[10,10,12][l-1]);return{key:a+'x'+b,q:`${a} × ${b} = ?`,short:`${a} × ${b} = ${a*b}`,a:a*b,v:'',hv:()=>dots(a,b,'drop split'),why:`${splitText(a,b)} The answer is ${a*b}.`}}},
+ fraction:{name:'Fraction Finder',cat:'fractions',c:'#8e6cbe',t:'#eadff7',blurb:'Spot the fractions that are worth the same amount.',
+  how:'Find the fraction that is worth the same as the coloured bar.',lv:['Halves to quarters','Simplest form','Bigger numbers'],
+  make(l){let q=R(2,[4,6,9][l-1]),p=R(1,q-1);while(gcd(p,q)>1){q=R(2,[4,6,9][l-1]);p=R(1,q-1)}
+   const k=R(2,[3,4,6][l-1]),simp=l>1,T=simp?[p*k,q*k]:[p,q],A=simp?[p,q]:[p*k,q*k];
+   const pool=(simp?[[p+1,q],[p,q+1],[p+1,q+1],[p,q+2],[1,q+1],[p+1,q+2]]:[[p*k+1,q*k],[p+k,q+k],[p*k,q*k+1],[p*k-1,q*k],[p,q*k]]).filter(f=>f[0]>0&&f[0]<f[1]&&f[0]*q!==f[1]*p);
+   const seen=new Set(),D=[];mix(pool).forEach(f=>{const s=f.join('/');if(!seen.has(s)&&D.length<3){seen.add(s);D.push(f)}});
+   return{key:T.join('/')+'='+A.join('/'),q:simp?`What is ${frac(...T)} in its simplest form?`:`Which fraction equals ${frac(...T)}?`,short:`${T.join('/')} = ${A.join('/')}`,v:bar(...T,'big'),
+    opts:mix([A,...D]).map(f=>({v:f.join('/'),h:frac(...f),x:bar(...f)})),a:A.join('/'),hint:'Look at the bars under each answer. Which one lines up with the big bar?',why:simp?`Divide the top and bottom of ${T.join('/')} by ${k} to get ${A.join('/')}.`:`Multiply the top and bottom of ${T.join('/')} by ${k} to get ${A.join('/')}.`}}},
+ shape:{name:'Shape Detective',cat:'geometry',c:'#ff9f1c',t:'#ffe8c7',blurb:'Investigate shapes, angles and the rules they follow.',
+  how:'Study the drawing, then choose your answer.',lv:['Names and sides','Angles and rules','Missing angles'],make:shapeQ},
+ decimal:{name:'Decimal Dash',cat:'number',c:'#2a9d8f',t:'#d2efe9',blurb:'Decide which decimal is bigger, and what each digit is worth.',
+  how:'Compare decimals and find digits by their place.',lv:['Tenths','Hundredths','Thousandths'],
+  make(l){const w=R(0,9);
+   if(R(0,3)===0){const d=mix([0,1,2,3,4,5,6,7,8,9].filter(x=>x!==w)).slice(0,3);if(!d[2])[d[0],d[2]]=[d[2],d[0]];const n=`${w}.${d.join('')}`,i=l===1?0:R(0,l-1),pl=['tenths','hundredths','thousandths'];
+     return{key:n+i,q:`Which digit is in the ${pl[i]} place in ${n}?`,v:'',opts:mix([w,...d]),a:d[i],hint:`Start at the decimal point and move right: tenths, hundredths, thousandths.`,why:`After the point, ${d[0]} is tenths, ${d[1]} is hundredths and ${d[2]} is thousandths.`}}
+   let x,y,lo,hi; // in thousandths, compared as whole numbers
+   if(l===1){x=R(1,9)*100;do y=R(1,9)*100;while(y===x);lo=0;hi=1000}
+   else if(l===2){x=R(1,9)*100;do y=R(11,99)*10;while(y%100===0||y===x);lo=0;hi=1000}
+   else{lo=R(0,9)*100;hi=lo+100;x=lo+R(1,9)*10;do y=lo+R(11,99);while(y%10===0)}
+   const S=v=>{const t=String(v).padStart(3,'0').replace(/0+$/,'');return `${w}.${t||'0'}`};
+   const big=Math.max(x,y),sm=Math.min(x,y),L=v=>{const n=w*1000+v;return String(+(n/1000).toFixed(3))};
+   return{key:S(x)+S(y),q:'Which number is bigger?',short:`${S(big)} > ${S(sm)}`,v:line(lo,hi,[],L),hv:()=>line(lo,hi,[{v:sm,t:S(sm),c:'#fff'},{v:big,t:S(big),c:'#2a9d8f',up:1}],L),opts:mix([S(x),S(y)]),a:S(big),hint:'',why:`${S(big)} sits further right on the number line, so it is bigger.${S(sm).length>S(big).length?' More digits does not mean a bigger number.':''}`}}},
+ algebra:{name:'Algebra Puzzle',cat:'algebra',c:'#e76f51',t:'#fbdcd4',blurb:'Work out the mystery number that keeps the scale level.',
+  how:'The scale is level, so both sides are worth the same. What is x?',lv:['x + 3 = 9','3x = 12','2x + 3 = 11'],
+  make(l){const x=R(2,l===1?12:10),m=l===1?1:R(2,l===2?4:3),b=l===2?0:R(2,9),c=m*x+b,L=`${m>1?m:''}x${b?' + '+b:''}`;
+   return{key:L+c,q:`${L} = ${c}`,short:`${L} = ${c}, x = ${x}`,ask:'What is x?',v:scale(m,b,c),a:x,onWrong:g=>{const s=m*g+b;tiltScale(Math.max(-13,Math.min(13,(c-s)/c*22)||0));return `With x = ${g}, the left side is ${s}. That is too ${s<c?'light, so x is bigger':'heavy, so x is smaller'}.`},onDone:()=>tiltScale(0),
+    why:b&&m>1?`Take ${b} from both sides to get ${m}x = ${c-b}, then divide by ${m}. x = ${x}.`:b?`Take ${b} from both sides: ${c} − ${b} = ${x}.`:`Divide both sides by ${m}: ${c} ÷ ${m} = ${x}.`}}},
+ rounding:{name:'Rounding Target',cat:'number',c:'#4f8a3c',t:'#dcebd3',blurb:'Hop to the nearest ten, hundred or thousand.',
+  how:'Find the closest target. A number exactly halfway rounds up.',lv:['Nearest 10','Nearest 100','Nearest 1,000'],
+  make(l){const u=10**l;let n;do n=R(u+1,u*10-1);while(n%u===0);const lo=Math.floor(n/u)*u,hi=lo+u,a=Math.round(n/u)*u,f=v=>v.toLocaleString('en-US');
+   return{key:'r'+n,q:`Round ${f(n)} to the nearest ${f(u)}`,short:`${f(n)} → ${f(a)}`,v:line(lo,hi,[],f),a,hv:()=>line(lo,hi,[{v:n,t:f(n),c:'#7fbf69'}],f),hint:`Look where ${f(n)} lands. Is it before or after halfway?`,why:n-lo===u/2?`${f(n)} is exactly halfway, so it rounds up to ${f(a)}.`:`${f(n)} is ${f(Math.abs(n-a))} away from ${f(a)}, which is the closest.`}}}
+};
+
+/* game cards */
+const ART={
+ multiply:Array.from({length:24},(_,i)=>`<circle class="a-pop" style="--i:${i}" cx="${35+(i%6)*30}" cy="${20+Math.floor(i/6)*30}" r="11" fill="${i%6===5?'#ff9f1c':'#3a86ff'}"/>`).join(''),
+ fraction:[0,1].map(r=>{const n=r?8:4;return Array.from({length:n},(_,i)=>`<rect x="${10+i*200/n}" y="${18+r*52}" width="${200/n-4}" height="42" rx="6" fill="#fff"/>`+(i<n*.75?`<rect class="a-fill" style="--i:${r?i/2:i}" x="${10+i*200/n}" y="${18+r*52}" width="${200/n-4}" height="42" rx="6" fill="#8e6cbe"/>`:'')).join('')}).join(''),
+ shape:'<g fill="none" stroke="#20312d" stroke-width="6" stroke-linejoin="round"><path class="a-draw" pathLength="1" fill="#ffc46b" d="M110 5L165 37V97L110 129L55 97V37Z"/><path class="a-draw" pathLength="1" stroke-width="3" d="M110 5L55 97H165Z"/></g>',
+ decimal:'<path d="M5 85H215M5 73V97M110 73V97M215 73V97" stroke="#20312d" stroke-width="5" stroke-linecap="round"/><g class="a-slide"><circle cx="150" cy="85" r="13" fill="#2a9d8f" stroke="#20312d" stroke-width="4"/><text x="150" y="55" text-anchor="middle" font-size="30" font-weight="800" font-family="var(--display)" fill="#20312d">0.7</text></g>',
+ algebra:'<path d="M110 30V125M80 127H140" stroke="#20312d" stroke-width="7" stroke-linecap="round"/><g class="a-tilt"><path d="M25 30H195" stroke="#e76f51" stroke-width="8" stroke-linecap="round"/><path d="M25 30V86M195 30V86" stroke="#20312d" stroke-width="2"/><path d="M-5 88H55M165 88H225" stroke="#20312d" stroke-width="6" stroke-linecap="round"/><rect x="8" y="50" width="34" height="34" rx="7" fill="#ff9f1c" stroke="#20312d" stroke-width="3"/><text x="25" y="74" text-anchor="middle" font-size="22" font-weight="800" font-family="var(--display)" fill="#20312d">x</text><rect x="178" y="50" width="34" height="34" rx="7" fill="#fff" stroke="#20312d" stroke-width="3"/><text x="195" y="75" text-anchor="middle" font-size="22" font-weight="800" font-family="var(--display)" fill="#20312d">6</text></g>',
+ rounding:'<path d="M10 95H210'+Array.from({length:11},(_,i)=>`M${20+i*18} ${i%10?90:80}V${i%10?100:110}`).join('')+'" stroke="#20312d" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="95" r="17" fill="none" stroke="#e76f51" stroke-width="5"/><circle class="a-hop" cx="200" cy="82" r="12" fill="#4f8a3c" stroke="#20312d" stroke-width="4"/>'
+};
+const starText=n=>n?'★'.repeat(n):'';
+$('grid').innerHTML=Object.entries(GAMES).map(([id,g])=>`<button class="game" data-id="${id}" data-cat="${g.cat}" style="--t:${g.t}"><div class="art" aria-hidden="true"><svg viewBox="0 0 220 134">${ART[id]}</svg></div><h3>${g.name}<span class="mini"></span></h3><p>${g.blurb}</p></button>`).join('');
+const cards=[...document.querySelectorAll('.game')];
+const play=c=>{c.classList.remove('run');void c.offsetWidth;c.classList.add('run')};
+cards.forEach(c=>{c.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')play(c)});c.addEventListener('click',()=>{open(c.dataset.id);go('stage');$('gname').focus({preventScroll:true})})});
+if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){play(e.target);io.unobserve(e.target)}}),{threshold:.5});cards.forEach(c=>io.observe(c))}
+document.querySelectorAll('.chip[data-f]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.chip[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  cards.forEach(c=>{c.hidden=b.dataset.f!=='all'&&c.dataset.cat!==b.dataset.f;c.classList.remove('in');if(!c.hidden){void c.offsetWidth;c.classList.add('in');play(c)}})}));
+
+function showSaved(){
+  [['points',save.points],['best',save.best]].forEach(([id,v])=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}});
+  cards.forEach(c=>{const m=c.querySelector('.mini'),n=Math.max(0,...[1,2,3].map(l=>save.stars[c.dataset.id+l]||0));m.textContent=starText(n);n?m.setAttribute('aria-label',`best: ${n} of 3 stars`):m.removeAttribute('aria-label')});
+  $('sound').textContent='Sound: '+(save.sound?'on':'off');$('sound').setAttribute('aria-pressed',save.sound)}
+
+/* rounds */
+let id='multiply',G=GAMES[id],level=1,q,n,right,tries,streak=0,missed,seen,done,left,clock,wait;
+const LEN=10,TIME=60;
+function track(p,hop){
+  const t=$('track'),max=G.timed?TIME:LEN,step=G.timed?10:1;
+  if(t.dataset.k!==id){t.dataset.k=id;let h='<i></i>';for(let i=0;i<=max;i+=step)h+=`<span style="left:${i/max*100}%">${i}</span>`;t.innerHTML=h+'<div class="hopper"><b></b></div>'}
+  const h=t.querySelector('.hopper'),x=p/max*100+'%';h.style.left=x;t.querySelector('i').style.width=x;
+  if(hop){h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop')}}
+function stop(){clearInterval(clock);clearTimeout(wait)}
+function open(i){stop();id=i;G=GAMES[i];$('stage').style.setProperty('--c',G.c);$('gname').textContent=G.name;track(0);
+  $('panel').innerHTML=`<p class="q">${G.blurb}</p><p style="margin-top:12px">${G.how}</p><div class="levels" role="group" aria-label="Choose a level">${G.lv.map((t,k)=>`<button class="chip" data-l="${k+1}" aria-pressed="${k+1===level}">${t} <span class="mini" style="color:inherit">${starText(save.stars[i+(k+1)]||0)}</span></button>`).join('')}</div><button class="btn" id="start">Start</button>`;
+  $('panel').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{level=+b.dataset.l;$('panel').querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('start').onclick=start}
+function start(){stop();n=0;right=0;missed=[];seen=new Set();left=TIME;track(0);next();
+  if(G.timed)clock=setInterval(()=>{if(done&&tries)return;if(document.hidden)return;left--;track(TIME-left);if(left<=0)finish()},1000)}
+function next(){clearTimeout(wait);if(!G.timed&&n>=LEN)return finish();
+  let k=0;do q=G.make(level);while(seen.has(q.key)&&++k<60);seen.add(q.key);n++;tries=0;done=false;
+  const opts=q.opts&&q.opts.map(o=>typeof o==='object'?o:{v:String(o),h:String(o)});
+  $('panel').innerHTML=`<div class="enter" style="width:100%;display:flex;flex-direction:column;align-items:center"><p class="q" id="qt" tabindex="-1">${q.q}</p>${q.ask?`<p>${q.ask}</p>`:''}<div class="visual" id="vis">${q.v}</div>${opts?`<div class="opts">${opts.map((o,i)=>`<button class="pick" data-i="${i}">${o.h}</button>`).join('')}</div>`:`<form id="form" novalidate><input class="answer" id="ans" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" aria-label="Your answer"><button class="btn">Check answer</button></form>`}</div><p class="fb" id="fb" aria-live="polite"></p><button class="btn" id="next" hidden>${!G.timed&&n===LEN?'See my stars':'Next question'}</button>`;
+  $('next').onclick=next;
+  if(opts){$('panel').querySelectorAll('.pick').forEach(b=>b.onclick=()=>answer(opts[b.dataset.i].v,b));$('qt').focus({preventScroll:true})}
+  else{$('form').onsubmit=e=>{e.preventDefault();if(done)return;const s=$('ans').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s,]/g,'');
+      if(!/^\d+$/.test(s)){fb('Type a number first.','bad');$('ans').focus();return}answer(s,$('ans'))};
+    $('ans').focus({preventScroll:true})}}
+function fb(t,c){$('fb').className='fb '+c;$('fb').textContent=t}
+const YES=['Correct!','Yes, that is it!','Spot on!','You got it!'];
+function answer(v,el){if(done)return;
+  if(v===String(q.a)){done=true;el.classList.remove('no');el.classList.add('ok');if(!tries){right++;streak++;save.points++;save.best=Math.max(save.best,streak)}
+    store();showSaved();tone([523,659,784]);q.onDone&&q.onDone();lock();if(!G.timed)track(n,true);
+    if(G.timed&&!tries){fb(one(YES),'good');wait=setTimeout(next,520)}else{fb(`${one(YES)} ${q.why}`,'good');more()}return}
+  tries++;streak=0;tone([220,175]);el.classList.remove('no');void el.offsetWidth;el.classList.add('no');if(tries===1)missed.push(q.short||`${q.q} ${q.a}`);
+  if(q.hv)$('vis').innerHTML=q.hv();
+  const opts=[...document.querySelectorAll('#panel .pick')];
+  if(q.opts&&typeof q.opts[0]==='object'&&tries===1)opts.forEach((b,i)=>b.insertAdjacentHTML('beforeend',q.opts[i].x));
+  const last=G.timed||tries>1||(q.opts&&q.opts.length===2);
+  const tip=q.onWrong?q.onWrong(+v):q.hint;
+  if(last){done=true;lock();const i=q.opts?q.opts.findIndex(o=>String(typeof o==='object'?o.v:o)===String(q.a)):-1;if(i>=0)opts[i].classList.add('ok');else $('ans').value=q.a;
+    if(q.onDone)wait=setTimeout(q.onDone,900);if(!G.timed)track(n,true);fb(q.why,'bad');more()}
+  else{fb(`Not quite. ${tip}`,'bad');if(q.opts){el.disabled=true}else{$('ans').select()}}}
+function lock(){document.querySelectorAll('#panel .pick,#panel form .btn').forEach(b=>b.disabled=true);if($('ans'))$('ans').readOnly=true}
+function more(){const b=$('next');b.hidden=false;if($('form'))$('form').querySelector('.btn').hidden=true;b.focus({preventScroll:true});const r=b.getBoundingClientRect();if(r.bottom>innerHeight)b.scrollIntoView({block:'end',behavior:calm.matches?'auto':'smooth'})}
+function finish(){stop();const cut=G.timed?[6,12,18]:[5,7,9],s=cut.filter(c=>right>=c).length,k=id+level,record=s>(save.stars[k]||0);
+  if(record)save.stars[k]=s;store();showSaved();
+  const need=s<3?cut[s]:0,msg=s===3?'Three stars. Superb work!':s?`${need} right first time earns ${s===2?'three':'two'} stars.`:`${need} right first time earns your first star.`;
+  $('panel').innerHTML=`<div class="stars" role="img" aria-label="${s} of 3 stars">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<s?'on':''}" style="--i:${i}"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></svg>`).join('')}</div>
+   <p class="q" id="res" tabindex="-1">${G.timed?`${right} right in ${TIME} seconds`:`${right} of ${LEN} right first time`}</p><p>${msg}</p>
+   ${missed.length?`<p style="margin-top:18px;font-weight:700">Worth another look</p><ul class="missed">${missed.slice(0,8).map(m=>`<li>${m}</li>`).join('')}</ul>`:''}
+   <div class="row" style="margin-top:22px;justify-content:center"><button class="btn" id="again">Play again</button>${level<3&&s>1?'<button class="btn quiet" id="up">Try the next level</button>':''}<button class="btn quiet" id="other">Choose another game</button></div>`;
+  $('again').onclick=start;if($('up'))$('up').onclick=()=>{level++;start()};$('other').onclick=()=>{open(id);go('games')};$('res').focus({preventScroll:true});
+  if(s){tone([523,659,784,1047]);burst($('panel'),12*s)}}
+function burst(el,count){if(calm.matches||!document.body.animate)return;const r=el.getBoundingClientRect(),C=['#3a86ff','#ff9f1c','#2a9d8f','#e76f51','#8e6cbe'];
+  for(let i=0;i<count;i++){const s=document.createElement('span');s.className='fly';s.setAttribute('aria-hidden','true');s.textContent=one(['+','−','×','÷','=','★']);s.style.color=one(C);s.style.left=r.left+r.width/2+'px';s.style.top=r.top+Math.min(r.height/3,140)+'px';document.body.append(s);
+    const x=(Math.random()-.5)*Math.min(innerWidth*.9,720),y=-R(80,240),t=R(-360,360);
+    s.animate([{transform:'translate(-50%,0) scale(.3)',opacity:1},{transform:`translate(${x*.7}px,${y}px) rotate(${t/2}deg) scale(1.1)`,opacity:1,offset:.4,easing:'ease-in'},{transform:`translate(${x}px,${R(180,360)}px) rotate(${t}deg)`,opacity:0}],{duration:R(1300,2100),easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>s.remove()}}
+
+/* today's challenge: same question all day */
+(()=>{const d=new Date(),seed=d.getFullYear()*372+d.getMonth()*31+d.getDate(),a=6+seed%4,b=4+Math.floor(seed/4)%4,ans=a*b;
+  $('dq').textContent=`${a} × ${b} = ?`;$('ddots').innerHTML=dots(a,b,'drop');$('dsay').textContent='How many dots are there? You can work it out without counting them all.';
+  const set=[ans,ans+a,ans-b].sort((x,y)=>(x*7+seed)%5-(y*7+seed)%5||x-y),box=$('ddots').firstChild;
+  $('dpicks').innerHTML=set.map(v=>`<button class="pick">${v}</button>`).join('');
+  $('dpicks').querySelectorAll('button').forEach(p=>p.onclick=()=>{const v=+p.textContent;box.classList.remove('drop');
+    if(v===ans){p.classList.add('ok');$('dpicks').querySelectorAll('button').forEach(x=>x.disabled=true);box.classList.remove('split');void box.offsetWidth;box.classList.add('wave');$('dq').textContent=`${a} × ${b} = ${ans}`;$('dsay').className='say good';$('dsay').textContent=`Yes! ${a} columns of ${b} make ${ans}.`;burst(p,16);tone([523,659,784])}
+    else{p.classList.add('no');p.disabled=true;box.classList.add('split');$('dsay').className='say bad';$('dsay').textContent=`Not quite. ${splitText(a,b)}`;tone([220,175])}})})();
+
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('sound').onclick=()=>{save.sound=!save.sound;store();showSaved();tone([659])};
+let sure;$('reset').onclick=e=>{const b=e.currentTarget;if(!sure){b.textContent='Tap again to clear everything';sure=setTimeout(()=>{sure=0;b.textContent='Clear my saved stars'},4000);return}
+  clearTimeout(sure);sure=0;save=blank();streak=0;store();showSaved();open(id);b.textContent='Saved stars cleared'};
+showSaved();open('multiply');
+})();
+</script>
+</body>
+</html>
