@@ -106,6 +106,15 @@ h1 span{display:block}
 .mascot svg{height:130px;width:auto;overflow:visible;margin-bottom:12px;animation:hi .8s var(--spring)}
 .back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:12px;color:var(--ink);font-weight:700;text-underline-offset:4px}
 
+#v-units{padding-block:20px 58px}
+.term{font-size:26px;margin-top:38px}
+.units{margin-top:16px}
+.units .pic svg{height:clamp(88px,10vw,116px)}
+.units .tile{padding:20px 12px 14px}
+.units .tile b{font-size:clamp(20px,2.2vw,25px)}
+.units .mini{margin-top:auto;padding-top:4px}
+.pick svg{height:44px;width:44px;display:block;margin:auto}
+
 /* games */
 #v-arcade{padding-block:34px 58px}
 .sub{color:var(--soft);margin-top:10px;max-width:60ch}
@@ -266,6 +275,13 @@ footer button{background:none;border:0;color:#cfe3da;text-decoration:underline;t
 </div></section>
 </div>
 
+<section class="home-quiz" id="v-units" hidden><div class="wrap">
+  <a class="back" href="#quizzes">Back to quizzes</a>
+  <h2 tabindex="-1">Year 2 quizzes</h2>
+  <p class="sub">One quiz for each unit. Each has 10 questions, and they change every time.</p>
+  <div id="units"></div>
+</div></section>
+
 <section id="v-arcade" hidden><div class="wrap">
   <a class="back" href="#games">Back to home</a>
   <h2 tabindex="-1">Math Games Arcade</h2>
@@ -345,7 +361,7 @@ const lab=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="19" 
 
 /* question makers: each returns prompt, picture, answer, hint, reason */
 const NAMES={3:'Triangle',4:'Quadrilateral',5:'Pentagon',6:'Hexagon',7:'Heptagon',8:'Octagon'};
-const near=(n,gaps)=>mix([n,...mix(gaps.map(g=>n+g).filter(v=>v>0&&v!==n)).slice(0,3)]);
+const near=(n,gaps)=>mix([n,...mix([...new Set(gaps)].map(g=>n+g).filter(v=>v>0&&v!==n)).slice(0,3)]);
 function shapeQ(lv){
   if(lv===1){const n=one([3,4,5,6,7,8]),k=R(1,3);
     if(k===1)return{key:'name'+n,q:'What is this shape called?',short:`${n}-sided shape`,v:svgShape(reg(n),'A shape with '+n+' sides'),opts:mix([n,...mix([3,4,5,6,7,8].filter(x=>x!==n)).slice(0,3)]).map(x=>NAMES[x]),a:NAMES[n],hint:'Trace around the edge and count the sides.',why:`It has ${n} sides, so it is a ${NAMES[n].toLowerCase()}.`};
@@ -503,6 +519,177 @@ const buddy=y=>{let a='';for(let i=0;i<y;i++){const t=(i-(y-1)/2)*.3,x=80+34*Mat
 const PAD=`<svg viewBox="0 0 200 160" aria-hidden="true"><g class="wig"><path d="M100 48C100 28 122 34 120 14" fill="none" ${INK}/></g><path d="M52 44H148C176 44 190 78 192 116C193 146 164 150 150 128L142 116H58L50 128C36 150 7 146 8 116C10 78 24 44 52 44Z" fill="#ff9ccb" ${INK}/><path d="M44 66V90M32 78H56" stroke="#20312d" stroke-width="9" stroke-linecap="round"/><g stroke="#20312d" stroke-width="3"><circle cx="156" cy="66" r="7.500" fill="#ffd166"/><circle cx="156" cy="91" r="7.500" fill="#7cc6fe"/><circle cx="143" cy="78.500" r="7.500" fill="#8fd694"/><circle cx="169" cy="78.500" r="7.500" fill="#fff"/></g>${face(100,82,.95,2)}</svg>`;
 const PEN=`<svg viewBox="0 0 200 160" aria-hidden="true"><path class="squig" pathLength="1" d="M62 148Q84 134 100 146T140 144T182 142" fill="none" stroke="#a10c7b" stroke-width="5" stroke-linecap="round"/><g transform="rotate(20 100 80)"><g class="wig"><path d="M72 22Q72 6 88 6H112Q128 6 128 22V34H72Z" fill="#ff9ccb" ${INK}/><path d="M72 34H128V46H72Z" fill="#cfd8d3" ${INK}/><path d="M72 46H128V112H72Z" fill="#ffd166" ${INK}/><path d="M72 112H128L100 152Z" fill="#ffe9cf" ${INK}/><path d="M91 139H109L100 152Z" fill="#20312d"/>${face(100,72,.8,4)}</g></g></svg>`;
 
+/* Year 2: 18 unit quizzes from the course book contents */
+const B=(q,a,why,o={})=>Q(q,a,why,{short:q.replace('?',`<b>${a}</b>`),...o});
+const W20=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const WT=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const say=n=>n===100?'one hundred':n<20?W20[n]:WT[Math.floor(n/10)]+(n%10?'-'+W20[n%10]:'');
+const PC=['#e76f51','#3a86ff','#ffd166','#4fae62'],CN=['red','blue','yellow','green'];
+const star5=(x,y,r)=>Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.45:r;return `${(x+d*Math.cos(a)).toFixed(1)},${(y+d*Math.sin(a)).toFixed(1)}`}).join(' ');
+const bit=(k,c,x,y,s=20)=>({circle:`<circle cx="${x}" cy="${y}" r="${s*.9}" fill="${c}" ${INK}/>`,square:`<rect x="${x-s*.85}" y="${y-s*.85}" width="${s*1.7}" height="${s*1.7}" fill="${c}" ${INK}/>`,triangle:`<path d="M${x} ${y-s}L${x+s} ${y+s*.8}H${x-s}Z" fill="${c}" ${INK}/>`,star:`<polygon points="${star5(x,y,s*1.12)}" fill="${c}" ${INK}/>`})[k];
+const icon=(k,i)=>({v:`${CN[i]} ${k}`,h:`<svg viewBox="0 0 50 50" role="img" aria-label="${CN[i]} ${k}">${bit(k,PC[i],25,25)}</svg>`});
+const row=(L,label,num)=>box(L.length*56,num?84:58,L.map((e,i)=>(e?bit(e[0],PC[e[1]],28+i*56,28):`<rect x="${6+i*56}" y="6" width="44" height="44" rx="10" fill="none" stroke="#20312d" stroke-width="3" stroke-dasharray="6 6"/><text x="${28+i*56}" y="37" text-anchor="middle" font-size="26">?</text>`)+(num&&i===0?`<text x="28" y="80" text-anchor="middle" font-size="16">1st</text>`:'')).join(''),label);
+const rods=(t,o)=>{let s='';for(let i=0;i<t;i++)for(let j=0;j<10;j++)s+=`<rect x="${4+i*22}" y="${4+j*13}" width="13" height="13" fill="#7cc6fe" stroke="#20312d" stroke-width="2"/>`;for(let i=0;i<o;i++)s+=`<rect x="${t*22+16+(i%3)*20}" y="${121-Math.floor(i/3)*20}" width="13" height="13" fill="#ffd166" stroke="#20312d" stroke-width="2"/>`;return box(t*22+(o?80:8),140,s,`${t} rods of ten and ${o} ones`)};
+const scatter=n=>{const c=12,r=Math.ceil(n*1.35/c)+1,P=mix(Array.from({length:c*r},(_,i)=>i)).slice(0,n);return box(c*24,r*24,P.map(p=>`<circle cx="${12+(p%c)*24+R(-4,4)}" cy="${12+Math.floor(p/c)*24+R(-4,4)}" r="7.5" fill="#e76f51"/>`).join(''),'Lots of dots')};
+const SOLID={
+ Cube:'<path d="M60 60H140V140H60Z"/><path d="M60 60L90 30H170L140 60Z"/><path d="M140 60L170 30V110L140 140Z"/>',
+ Cuboid:'<path d="M30 80H160V140H30Z"/><path d="M30 80L60 50H190L160 80Z"/><path d="M160 80L190 50V110L160 140Z"/>',
+ Sphere:'<circle cx="110" cy="85" r="62"/><path d="M48 85C60 110 160 110 172 85" fill="none" stroke-width="3" stroke-dasharray="7 8"/>',
+ Cylinder:'<path d="M65 40V135C65 158 155 158 155 135V40"/><ellipse cx="110" cy="40" rx="45" ry="17"/>',
+ Cone:'<path d="M110 18L164 132C164 156 56 156 56 132Z"/><path d="M56 132C56 112 164 112 164 132" fill="none" stroke-width="3" stroke-dasharray="7 8"/>',
+ Pyramid:'<path d="M105 20L45 130L120 152Z"/><path d="M105 20L120 152L180 118Z"/>'};
+const ruler=(n,m=10)=>{const k=30,w=m*k+30;let s=`<path d="M15 26H${15+n*k-18}L${15+n*k} 36L${15+n*k-18} 46H15Z" fill="#ff9ccb" ${INK}/><rect x="3" y="58" width="${w-6}" height="48" rx="6" fill="#ffe9b8" stroke="#20312d" stroke-width="3"/>`;for(let i=0;i<=m;i++)s+=`<path d="M${15+i*k} 58v14" stroke="#20312d" stroke-width="3"/><text x="${15+i*k}" y="94" text-anchor="middle" font-size="16">${i}</text>`;return box(w,112,s,`A pencil above a ruler, ending at ${n} centimetres`)};
+const coin=(t,x)=>`<circle cx="${x}" cy="36" r="31" fill="${/^[12]p$/.test(t)?'#e7a977':'#dfe5e2'}" ${INK}/><circle cx="${x}" cy="36" r="24" fill="none" stroke="#20312d" stroke-width="1.500"/><text x="${x}" y="43" text-anchor="middle" font-size="19">${t}</text>`;
+const coins=L=>box(L.length*72,72,L.map((t,i)=>coin(t+'p',36+i*72)).join(''),'Coins: '+L.map(t=>t+'p').join(', '));
+const notes=L=>box(L.length*112,72,L.map((t,i)=>`<rect x="${6+i*112}" y="8" width="100" height="56" rx="7" fill="#c8ead0" ${INK}/><circle cx="${56+i*112}" cy="36" r="20" fill="#fff" opacity=".7"/><text x="${56+i*112}" y="43" text-anchor="middle" font-size="20">£${t}</text>`).join(''),'Notes: '+L.map(t=>'£'+t).join(', '));
+/* charts */
+const DATA=[['Apples','Bananas','Grapes','Pears'],['Cats','Dogs','Fish','Birds'],['Red','Blue','Green','Pink'],['Football','Tennis','Judo','Dance']];
+function chart(kind,L,V,k=1){const c=['#e76f51','#3a86ff','#4fae62','#ff9ccb'];
+  if(kind==='pic')return box(400,L.length*38+(k>1?40:6),L.map((l,i)=>`<text x="96" y="${28+i*38}" text-anchor="end" font-size="17">${l}</text><path d="M106 4V${L.length*38}" stroke="#20312d" stroke-width="3"/>`+Array.from({length:V[i]},(_,j)=>`<g transform="translate(${128+j*36} ${22+i*38})"><circle r="14" fill="#ffd166" stroke="#20312d" stroke-width="2.500"/><circle cx="-5" cy="-3" r="2.200"/><circle cx="5" cy="-3" r="2.200"/><path d="M-6 4Q0 10 6 4" fill="none" stroke="#20312d" stroke-width="2"/></g>`).join('')).join('')+(k>1?`<text x="200" y="${L.length*38+28}" text-anchor="middle" font-size="17">Each face means ${k} children</text>`:''),'Pictogram. '+L.map((l,i)=>`${l}: ${V[i]} faces`).join(', '));
+  const m=Math.max(...V);return box(400,m*20+34,`<path d="M40 ${m*20+6}H380" stroke="#20312d" stroke-width="3"/>`+L.map((l,i)=>Array.from({length:V[i]},(_,j)=>`<rect x="${58+i*82}" y="${m*20-14-j*20}" width="50" height="20" fill="${c[i]}" stroke="#20312d" stroke-width="2.500"/>`).join('')+`<text x="${83+i*82}" y="${m*20+27}" text-anchor="middle" font-size="16">${l}</text>`).join(''),'Block graph. '+L.map((l,i)=>`${l}: ${V[i]} blocks`).join(', '))}
+const chartQ=(ks,kinds=['pic','block'])=>()=>{const L=one(DATA),V=mix([1,2,3,4,5,6,7]).slice(0,4),kind=one(kinds),k=kind==='pic'?one(ks):1,v=chart(kind,L,V,k),t=R(1,3),o={v,key:kind+L[0]+V+t},i=R(0,3),each=k>1?` Each face means ${k}.`:'';
+  if(t===1)return Q(`How many children chose ${L[i]}?`,V[i]*k,`${L[i]} has ${V[i]} ${kind==='pic'?'faces':'blocks'}.${each} The answer is ${V[i]*k}.`,{...o,...pickN(V[i]*k,k>1?[k,-k,2*k,-V[i]*k+V[i],1,3*k]:[1,-1,2,3])});
+  if(t===2){const hi=R(0,1),x=hi?Math.max(...V):Math.min(...V),w=L[V.indexOf(x)];return Q(`Which did the ${hi?'most':'fewest'} children choose?`,w,`${w} has the ${hi?'most':'fewest'} ${kind==='pic'?'faces':'blocks'}.`,{...o,opts:mix(L)})}
+  let [a,b]=mix([0,1,2,3]);if(V[a]<V[b])[a,b]=[b,a];const d=(V[a]-V[b])*k;return Q(`How many more children chose ${L[a]} than ${L[b]}?`,d,`${V[a]*k} − ${V[b]*k} = ${d}.`,{...o,...pickN(d,k>1?[k,2*k,3*k,-k]:[1,2,3,-1])})};
+const RULES=[['Even',n=>n%2===0],['More than 10',n=>n>10],['Ends in 5 or 0',n=>n%5===0],['Less than 15',n=>n<15]];
+const venn=()=>{const [A,C]=mix(RULES).slice(0,2),n=R(2,20),a=A[1](n),c=C[1](n),x=a&&c?'In the middle':a?`Only “${A[0]}”`:c?`Only “${C[0]}”`:'Outside the circles';
+  return Q(`Where does ${n} go?`,x,`${n} ${a?'fits':'does not fit'} “${A[0]}” and ${c?'fits':'does not fit'} “${C[0]}”.`,{key:'v'+n+A[0]+C[0],v:box(400,190,`<rect x="3" y="3" width="394" height="184" rx="14" fill="#fff" stroke="#20312d" stroke-width="3"/><circle cx="155" cy="106" r="70" fill="#7cc6fe" opacity=".5"/><circle cx="245" cy="106" r="70" fill="#ff9ccb" opacity=".5"/><g fill="none" stroke="#20312d" stroke-width="3"><circle cx="155" cy="106" r="70"/><circle cx="245" cy="106" r="70"/></g><text x="100" y="27" text-anchor="middle" font-size="16">${A[0]}</text><text x="300" y="27" text-anchor="middle" font-size="16">${C[0]}</text>`,`Venn diagram: ${A[0]} and ${C[0]}`),opts:[`Only “${A[0]}”`,'In the middle',`Only “${C[0]}”`,'Outside the circles']})};
+const carroll=()=>{const n=R(1,20),o=n%2===0,m=n>10,a='ABCD'[(m?0:2)+(o?0:1)],cell=(x,y,l)=>`<rect x="${x}" y="${y}" width="125" height="58" fill="#fff" stroke="#20312d" stroke-width="3"/><text x="${x+62}" y="${y+38}" text-anchor="middle" font-size="26">${l}</text>`;
+  return Q(`Which box does ${n} go in?`,'Box '+a,`${n} is ${o?'even':'not even'} and it is ${m?'more than 10':'not more than 10'}, so it goes in box ${a}.`,{v:box(400,150,`<text x="202" y="22" text-anchor="middle" font-size="16">Even</text><text x="327" y="22" text-anchor="middle" font-size="16">Not even</text><text x="130" y="66" text-anchor="end" font-size="15">More than 10</text><text x="130" y="124" text-anchor="end" font-size="15">Not more than 10</text>${cell(140,30,'A')+cell(265,30,'B')+cell(140,88,'C')+cell(265,88,'D')}`,'Carroll diagram. A: even and more than 10. B: not even and more than 10. C: even and not more than 10. D: not even and not more than 10'),opts:['Box A','Box B','Box C','Box D']})};
+const chance=()=>{const k=R(0,2),c=R(0,3),d=(c+R(1,3))%4,r=R(1,5),B=k===0?Array(6).fill(c):k===1?Array(6).fill(d):mix(Array.from({length:6},(_,i)=>i<r?c:d)),A=['It will happen','It will not happen','It might happen'];
+  return Q(`You take one ball without looking. Will it be ${CN[c]}?`,A[k],[`Every ball is ${CN[c]}, so it will happen.`,`There are no ${CN[c]} balls, so it will not happen.`,`Some balls are ${CN[c]} and some are not, so it might happen.`][k],{key:'c'+c+d+k+r,v:box(220,150,`<path d="M40 26H180L200 130Q200 146 184 146H36Q20 146 20 130Z" fill="#fff" ${INK}/>${B.map((b,i)=>`<circle cx="${62+(i%3)*48}" cy="${66+Math.floor(i/3)*48}" r="18" fill="${PC[b]}" ${INK}/>`).join('')}`,'A bag with '+B.map(b=>CN[b]).join(', ')+' balls'),opts:A})};
+/* shapes, turns and places */
+const poly2=n=>({key:'p'+n,v:svgShape(reg(n),'A shape')});
+const twoD=()=>{const s=one(['Circle','Triangle','Square','Rectangle','Pentagon','Hexagon']),n={Triangle:3,Pentagon:5,Hexagon:6}[s];return Q('What shape is this?',s,{Circle:'A circle is round, with no corners.',Triangle:'It has 3 sides, so it is a triangle.',Square:'It has 4 equal sides, so it is a square.',Rectangle:'It has 2 long sides and 2 short sides.',Pentagon:'It has 5 sides, so it is a pentagon.',Hexagon:'It has 6 sides, so it is a hexagon.'}[s],{key:'2d'+s,v:svgShape(n?reg(n):flat[s],'A shape'),...words(s,['Circle','Triangle','Square','Rectangle','Pentagon','Hexagon'])})};
+const sides=()=>{const s=one([['triangle',3],['square',4],['rectangle',4],['pentagon',5],['hexagon',6]]);return Q(`How many sides does a ${s[0]} have?`,s[1],`A ${s[0]} has ${s[1]} sides.`,{opts:[3,4,5,6]})};
+const threeD=()=>{const s=one(Object.keys(SOLID));return Q('What 3D shape is this?',s,{Cube:'All 6 faces of a cube are squares.',Cuboid:'A cuboid is like a box, with 6 flat faces.',Sphere:'A sphere is round like a ball.',Cylinder:'A cylinder is like a can, with a circle at each end.',Cone:'A cone has one circle and comes to a point.',Pyramid:'A pyramid has triangle sides that meet at a point.'}[s],{key:'3d'+s,v:svgShape(SOLID[s],'A 3D shape'),...words(s,Object.keys(SOLID))})};
+const like=()=>{const s=one([['a ball','Sphere'],['a dice','Cube'],['a can of beans','Cylinder'],['a cereal box','Cuboid'],['a party hat','Cone']]);return Q(`What 3D shape is ${s[0]}?`,s[1],`${s[0][0].toUpperCase()+s[0].slice(1)} is shaped like a ${s[1].toLowerCase()}.`,words(s[1],Object.keys(SOLID)))};
+const faces3=()=>YEARS[1][9]();
+const pattern=()=>{const K=['circle','square','triangle','star'],n=R(2,3),P=mix(K).slice(0,n).map(k=>[k,R(0,3)]),t=R(4,6),L=Array.from({length:t},(_,i)=>P[i%n]),a=P[t%n],o=icon(...a),O=[o];while(O.length<4){const x=icon(one(K),R(0,3));if(O.every(y=>y.v!==x.v))O.push(x)}
+  return Q('What comes next?',o.v,`The pattern repeats every ${n} shapes, so next is a ${o.v}.`,{key:'pt'+L,v:row([...L,null],'Pattern: '+L.map(e=>CN[e[1]]+' '+e[0]).join(', ')),opts:mix(O)})};
+const SYM=[['<path d="M110 30C130 0 190 20 170 70C160 100 130 120 110 145C90 120 60 100 50 70C30 20 90 0 110 30Z"/>','M110 6V162',1],['<path d="M50 30H170V140H50Z"/>','M110 6V162',1],['<path d="M50 30H170V140H50Z"/>','M36 85H184',1],['<path d="M110 20L180 145H40Z"/>','M110 6V162',1],['<path d="M110 20L180 145H40Z"/>','M30 95H190',0],['<path d="M45 30H115V90H180V145H45Z"/>','M112 10V160',0],['<path d="M75 35H200L145 135H20Z"/>','M110 10V160',0],['<path d="M110 30C130 0 190 20 170 70C160 100 130 120 110 145C90 120 60 100 50 70C30 20 90 0 110 30Z"/>','M24 72H196',0],['<circle cx="110" cy="85" r="60"/>','M110 6V162',1],['<circle cx="110" cy="85" r="60"/>','M150 6V162',0]];
+const sym=()=>{const i=R(0,SYM.length-1),s=SYM[i];return Q('Is the dashed line a line of symmetry?',s[2]?'Yes':'No',s[2]?'If you fold on the line, both sides match exactly.':'If you fold on the line, the two sides do not match.',{key:'s'+i,v:svgShape(s[0]+`<path d="${s[1]}" fill="none" stroke="#a10c7b" stroke-dasharray="9 10"/>`,'A shape with a dashed line'),opts:['Yes','No']})};
+const symLetter=()=>{const a=one([...'AMTUVWY']),b=mix([...'FGJLPRQ']).slice(0,3);return Q('Which letter is the same on both sides?',a,`Fold ${a} down the middle and both halves match.`,{key:'sl'+a+b,opts:mix([a,...b])})};
+const DIR=['Up','Right','Down','Left'];
+const arrow=d=>box(150,150,`<circle cx="75" cy="75" r="70" fill="#dcf0ff" ${INK}/><g transform="rotate(${d*90} 75 75)"><path d="M75 22L108 62H88V124H62V62H42Z" fill="#ff9f1c" ${INK}/></g>`,'An arrow pointing '+DIR[d].toLowerCase());
+const turn=()=>{const d=R(0,3),t=one([['a quarter turn clockwise',1],['a half turn',2],['a quarter turn anticlockwise',3]]),a=DIR[(d+t[1])%4];return Q(`The arrow makes ${t[0]}. Where does it point now?`,a,`${t[1]===2?'A half turn makes it face the opposite way':t[1]===1?'Clockwise is the way clock hands move':'Anticlockwise is the opposite way to clock hands'}, so it points ${a.toLowerCase()}.`,{key:'tn'+d+t[1],v:arrow(d),opts:DIR})};
+function map(P,label){let s='';for(let i=0;i<25;i++)s+=`<rect x="${3+(i%5)*38}" y="${3+Math.floor(i/5)*38}" width="38" height="38" fill="#fff" stroke="#9fb0a6" stroke-width="2"/>`;return box(196,196,s+P.map(p=>bit(p[0],PC[p[1]],22+p[2]*38,22+p[3]*38,14)).join(''),label)}
+const move=()=>{const K=mix(['circle','square','triangle','star']),x=R(1,3),y=R(1,3),P=[[K[0],0,x,y],[K[1],1,x+1,y],[K[2],2,x-1,y],[K[3],3,x,y-1]],i=R(1,3),w=['','to the right of','to the left of','above'][i],o=k=>k[0].toUpperCase()+k.slice(1);return Q(`Which shape is just ${w} the ${K[0]}?`,o(K[i]),`Start at the ${K[0]} and look ${['','right','left','up'][i]}. You find the ${K[i]}.`,{key:'mv'+K+i,v:map(P,`Grid with a ${K[0]} in the middle, a ${K[1]} on its right, a ${K[2]} on its left and a ${K[3]} above`),opts:K.slice(1).map(o).concat(['None of them'])})};
+const walk=()=>{const x=R(0,2),y=R(2,4),r=R(1,2),u=R(1,2),K=mix(['circle','square','triangle']),T=[[x+r,y-u],[x+r,Math.min(4,y-u+1)],[Math.max(0,x+r-1),y-u]],o=k=>k[0].toUpperCase()+k.slice(1);if(T.some(t=>t[0]===x&&t[1]===y))T.splice(1,2,[(x+r+1)%5,y-u],[x+r,(y-u+4)%5]);return Q(`Start at the star. Move ${r} right and ${u} up. Where are you?`,o(K[0]),`Count ${r} square${r>1?'s':''} right, then ${u} up. You land on the ${K[0]}.`,{key:'wk'+x+y+r+u+K,v:map([['star',2,x,y],...K.map((k,i)=>[k,[0,1,3][i],...T[i]])],`Grid. Star at column ${x+1}, row ${y+1} from the top. `+K.map((k,i)=>`${k} at column ${T[i][0]+1}, row ${T[i][1]+1}`).join('. ')),opts:mix(K.map(o))})};
+/* time and measures */
+const clockQ=ms=>()=>{const h=R(1,12),m=one(ms),n=h%12+1,p=h===1?12:h-1,N={0:x=>x+' o’clock',30:x=>'Half past '+x,15:x=>'Quarter past '+x,45:x=>'Quarter to '+(x%12+1)},a=N[m](h),O=m%30?[a,N[m](n),N[60-m](h),N[m](p)]:[a,N[30-m](h),N[m](n),N[30-m](n)];return Q('What time is it?',a,{0:`The long hand points to 12, so it is ${h} o’clock.`,30:`The long hand points to 6, so it is half past ${h}.`,15:`The long hand points to 3, so it is quarter past ${h}.`,45:`The long hand points to 9, so it is quarter to ${n}.`}[m],{key:'t'+h+m,v:clockPic(h,m),opts:mix(O)})};
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const day=()=>{const i=R(0,6),f=R(0,1),a=DAYS[(i+(f?1:6))%7];return Q(`Which day comes just ${f?'after':'before'} ${DAYS[i]}?`,a,f?`${DAYS[i]}, then ${a}.`:`${a}, then ${DAYS[i]}.`,words(a,DAYS.filter(d=>d!==DAYS[i])))};
+const month=()=>{const i=R(0,11),a=MON[(i+1)%12];return Q(`Which month comes just after ${MON[i]}?`,a,`${MON[i]}, then ${a}.`,words(a,MON.filter(d=>d!==MON[i])))};
+const facts=L=>()=>{const f=one(L);return Q(f[0],f[1],f[2],{opts:mix([f[1],...f[3]])})};
+const later=()=>{const h=R(1,11),d=R(1,3),a=(h+d-1)%12+1,o=x=>((x+11)%12+1)+' o’clock';return Q(`It is ${h} o’clock. What time will it be in ${d} hour${d>1?'s':''}?`,o(a),`Count on ${d} hour${d>1?'s':''} from ${h}. It will be ${o(a)}.`,{v:clockPic(h,0),opts:mix([o(a),o(a+1),o(h),o(a+2)].filter((x,i,A)=>A.indexOf(x)===i))})};
+const measure=()=>{const n=R(3,10);return Q('How long is the pencil?',n+' cm',`It starts at 0 and the tip points to ${n}, so it is ${n} cm long.`,{key:'r'+n,v:ruler(n),opts:near(n,[1,-1,2]).map(x=>x+' cm')})};
+const longer=()=>{const L=mix([4,5,6,7,8,9,10,11,12,13,14]).slice(0,3),f=R(0,1),a=(f?Math.max:Math.min)(...L);return Q(`Which ribbon is the ${f?'longest':'shortest'}?`,a+' cm',`${a} is the ${f?'biggest':'smallest'} number, so ${a} cm is the ${f?'longest':'shortest'}.`,{key:'l'+L+f,opts:L.map(x=>x+' cm')})};
+const lenDiff=()=>{const a=R(12,20),b=R(4,10);return Q(`A rope is ${a} m. You cut off ${b} m. How much is left?`,a-b+' m',`${a} − ${b} = ${a-b}, so ${a-b} m is left.`,{opts:near(a-b,[1,-1,2,10]).map(x=>x+' m')})};
+const unitQ=(U)=>()=>{const L={'centimetres (cm)':['a pencil','a book','your hand'],'metres (m)':['a playground','a classroom','a bus'],'grams (g)':['a letter','a feather','a strawberry'],'kilograms (kg)':['a dog','a big bag of rice','a chair'],'litres (l)':['the water in a bath','a bucket of water'],'millilitres (ml)':['a spoonful of medicine','a small cup of tea']},verb={c:'How long is',m:'How long is',g:'How heavy is',k:'How heavy is',l:'How much is'};const u=one(U),t=one(L[u]),w=/gram/.test(u)?'How heavy is':/lit/.test(u)?'How much is':'How long is';return Q(`${w} ${t}? Pick the best unit.`,u,`We use ${u.replace(/ \(.*/,'')} for this.`,{opts:U})};
+const heavy=()=>{const L=mix([['ball','#e76f51'],['book','#3a86ff'],['toy','#4fae62'],['bag','#ff9ccb']]).slice(0,2),f=R(0,1),t=one([-10,10]),h=t<0?0:1,a=L[f?h:1-h][0],b=(x,p)=>`<g transform="translate(${x} 0) rotate(${-t} 0 50)"><path d="M0 50L-50 118M0 50L50 118" stroke="#20312d" stroke-width="2"/><rect x="-32" y="80" width="64" height="38" rx="8" fill="${p[1]}" ${INK}/><text x="0" y="105" text-anchor="middle" font-size="17">${p[0]}</text><path d="M-56 119H56" stroke="#20312d" stroke-width="6" stroke-linecap="round"/></g>`,C=s=>s[0].toUpperCase()+s.slice(1);
+  return Q(`Which one is ${f?'heavier':'lighter'}?`,C(a),`The heavier side goes down and the lighter side goes up. The ${a} is ${f?'heavier':'lighter'}.`,{key:'h'+L+f+t,v:box(360,190,`<path d="M180 50V172M136 175H224" stroke="#20312d" stroke-width="8" stroke-linecap="round"/><g transform="rotate(${t} 180 50)"><path d="M70 50H290" stroke="#e76f51" stroke-width="9" stroke-linecap="round"/>${b(70,L[0])+b(290,L[1])}</g>`,`A balance. The ${L[h][0]} side is down and the ${L[1-h][0]} side is up`),opts:[C(L[0][0]),C(L[1][0]),'They are the same']})};
+const mass=()=>{const n=R(1,9);return Q('How heavy is the bag?',n+' kg',`The pointer is at ${n}, so the bag is ${n} kg.`,{key:'m'+n,v:(()=>{let s=`<circle cx="110" cy="110" r="78" fill="#fff" ${INK}/><path d="M64 26H156L146 8H74Z" fill="#ff9ccb" ${INK}/>`;for(let i=0;i<10;i++){const a=i*Math.PI/5;s+=`<text x="${(110+60*Math.sin(a)).toFixed(1)}" y="${(116-60*Math.cos(a)).toFixed(1)}" text-anchor="middle" font-size="18">${i}</text>`}const a=n*Math.PI/5;return box(220,192,s+`<path d="M110 110L${(110+44*Math.sin(a)).toFixed(1)} ${(110-44*Math.cos(a)).toFixed(1)}" stroke="#a10c7b" stroke-width="6" stroke-linecap="round"/><circle cx="110" cy="110" r="7" fill="#20312d"/><text x="110" y="146" text-anchor="middle" font-size="14">kg</text>`,'Kitchen scale with a pointer')})(),opts:near(n,[1,-1,2,3]).map(x=>x+' kg')})};
+const jug=()=>{const k=one([1,10,100]),n=R(2,9),u=k===100?' ml':' litres';if(k===10)return jug();return Q('How much water is in the jug?',n*k+u,`The top of the water is level with ${n*k}, so there are ${n*k}${u}.`,{key:'j'+n+k,v:(()=>{let s=`<path d="M52 ${174-n*15}H148V174H52Z" fill="#8fd0ff"/><path d="M46 12H154L148 176H52Z" fill="none" ${INK}/><path d="M150 44C196 40 196 120 149 116" fill="none" ${INK}/>`;for(let i=1;i<=10;i++)s+=`<path d="M52 ${174-i*15}h${i%5?12:20}" stroke="#20312d" stroke-width="2.500"/><text x="80" y="${180-i*15}" font-size="12.500">${i%2?'':i*k}</text>`;return box(200,184,s,`A jug marked in ${u.trim()}`)})(),opts:near(n,[1,-1,2,-2]).map(x=>x*k+u)})};
+const holds=()=>{const s=one([['a bath','a cup'],['a bucket','a spoon'],['a swimming pool','a bath'],['a teapot','a teaspoon']]),f=R(0,1),C=x=>x[0].toUpperCase()+x.slice(1);return Q(`Which holds ${f?'more':'less'} water?`,C(s[f?0:1]),`${C(s[0])} is bigger than ${s[1]}, so it holds more.`,{key:'hd'+s+f,opts:mix(s).map(C)})};
+/* numbers */
+const n2w=(lo,hi)=>()=>{const n=R(lo,hi),a=say(n);return Q(`How do you write ${n} in words?`,a,`${n} is written ${a}.`,words(a,(n<20?[n+1,n-1,n>12?(n-10)*10:n+2,n+3]:[n+10,n-10>0?n-10:n+20,n+1,n+2,(n%10||3)*10+Math.floor(n/10)]).filter(x=>x>0&&x<=100&&x!==n).map(say)))};
+const w2n=(lo,hi)=>()=>{const n=R(lo,hi);return Q(`Which number is ${say(n)}?`,n,`${say(n)[0].toUpperCase()+say(n).slice(1)} is written ${n}.`,pickN(n,n>12&&n<20?[(n-10)*10-n,1,-1,-10]:n>20?[10,-10,1,-1]:[1,-1,2]))};
+const count=(a,b)=>()=>{const t=R(a,b),o=R(1,9);return Q('How many cubes are there?',t*10+o,`${t} ten${t>1?'s':''} and ${o} one${o>1?'s':''} make ${t*10+o}.`,{key:'q'+t+o,v:rods(t,o),...pickN(t*10+o,[10,-10,1,-1])})};
+const guess=()=>{const n=one([10,20,50]),r=n+R(-2,2);return Q('About how many dots are there?',n,`There are ${r} dots, which is close to ${n}.`,{key:'g'+r,v:scatter(r),opts:[10,20,50,100]})};
+const linkQ=()=>{const a=R(2,9),b=R(2,9),s=a+b;return R(0,1)?B(`${a} + ${b} = ${s}, so ${s} − ${b} = ?`,a,`Subtraction undoes addition. ${s} − ${b} takes you back to ${a}.`,pickN(a,[1,-1,2,3,b])):B(`${s} − ${a} = ${b}, so ${b} + ${a} = ?`,s,`Addition undoes subtraction. ${b} + ${a} takes you back to ${s}.`,pickN(s,[1,-1,2,-2]))};
+const fixN=(q)=>{const s=[...new Set(q.opts)];for(let i=1;s.length<4;i++)if(!s.includes(q.a+i+2))s.push(q.a+i+2);return{...q,opts:mix(s)}};
+const pair=(T,step=1)=>()=>{const a=R(1,T/step-1)*step;return R(0,1)?B(`${a} + ? = ${T}`,T-a,`${a} and ${T-a} make ${T}.`,pickN(T-a,[step,-step,2*step,-2*step,3*step])):Q(`${T} − ${a} = ?`,T-a,`${a} and ${T-a} make ${T}, so ${T} − ${a} = ${T-a}.`,pickN(T-a,[step,-step,2*step,-2*step,3*step]))};
+const addTo20=()=>{const a=R(5,14),b=R(2,20-a>9?9:20-a);return Q(`${a} + ${b} = ?`,a+b,`Start at ${a} and count on ${b}. You reach ${a+b}.`,{hv:()=>frames(a+b,'#ff9f1c',b),...pickN(a+b,[1,-1,2,-2])})};
+const subTo20=()=>{const a=R(11,20),b=R(2,9);return Q(`${a} − ${b} = ?`,a-b,`Start at ${a} and count back ${b}. You reach ${a-b}.`,pickN(a-b,[1,-1,2,3]))};
+const small=k=>()=>{const L=Array.from({length:k},()=>R(1,k>3?5:6)),s=L.reduce((x,y)=>x+y);return Q(L.join(' + ')+' = ?',s,`Add two at a time: ${L[0]} + ${L[1]} = ${L[0]+L[1]}, then keep going to ${s}.`,pickN(s,[1,-1,2,-2,3]))};
+const tensAdd=()=>{const a=R(1,7),b=R(1,9-a);return Q(`${a*10} + ${b*10} = ?`,(a+b)*10,`${a} tens and ${b} tens make ${a+b} tens, which is ${(a+b)*10}.`,pickN((a+b)*10,[10,-10,20,-20,30]))};
+const tensSub=()=>{const a=R(4,10),b=R(1,a-1);return Q(`${a*10} − ${b*10} = ?`,(a-b)*10,`${a} tens take away ${b} tens leaves ${a-b} tens, which is ${(a-b)*10}.`,pickN((a-b)*10,[10,-10,20,30,40]))};
+const near10=n=>Math.round(n/10)*10;
+const est=()=>{const t=R(1,5)*10,u=R(1,4)*10,a=t+one([-1,1,2,-2]),b=u+one([-1,1,2,-2]);return Q(`About how much is ${a} + ${b}?`,t+u,`${a} is close to ${t} and ${b} is close to ${u}. ${t} + ${u} = ${t+u}.`,pickN(t+u,[10,-10,20,30]))};
+const add21=()=>{const a=R(12,88),b=R(2,9);return Q(`${a} + ${b} = ?`,a+b,`Start at ${a} and count on ${b}. You reach ${a+b}.`,pickN(a+b,[1,-1,10,-10,2]))};
+const sub21=()=>{const a=R(21,95),b=R(2,9);return Q(`${a} − ${b} = ?`,a-b,`Start at ${a} and count back ${b}. You reach ${a-b}.`,pickN(a-b,[1,-1,10,-10,2]))};
+const add22=()=>{const a=R(12,55),b=R(11,44);return Q(`${a} + ${b} = ?`,a+b,`Tens: ${a-a%10} + ${b-b%10} = ${a-a%10+b-b%10}. Ones: ${a%10} + ${b%10} = ${a%10+b%10}. Together: ${a+b}.`,pickN(a+b,[1,-1,10,-10]))};
+const sub22=()=>{const a=R(45,98),b=R(11,38);return Q(`${a} − ${b} = ?`,a-b,`Take away ${b-b%10} to get ${a-b+b%10}${b%10?`, then take away ${b%10}`:''}. That leaves ${a-b}.`,pickN(a-b,[1,-1,10,-10]))};
+const mental=()=>{const a=R(23,78),k=one([9,11]),p=R(0,1);return p?Q(`${a} + ${k} = ?`,a+k,`Add 10 to get ${a+10}, then ${k===9?'take away':'add'} 1. The answer is ${a+k}.`,pickN(a+k,[1,-1,2,-2,10])):Q(`${a} − ${k} = ?`,a-k,`Take away 10 to get ${a-10}, then ${k===9?'add':'take away'} 1. The answer is ${a-k}.`,pickN(a-k,[1,-1,2,-2,10]))};
+/* place value and patterns */
+const tensOnes=()=>{const t=R(2,9),o=R(1,9);return Q(`Which number is ${t} tens and ${o} one${o>1?'s':''}?`,t*10+o,`${t} tens are ${t*10}. ${t*10} + ${o} = ${t*10+o}.`,fixN({a:t*10+o,opts:[t*10+o,o*10+t,t+o,t*10+o+10]}))};
+const part=()=>{const t=R(2,9),o=R(1,9);return R(0,1)?B(`${t*10+o} = ? + ${o}`,t*10,`${t*10+o} is ${t} tens and ${o} ones, so it is ${t*10} + ${o}.`,fixN({a:t*10,opts:[t*10,t,t*10+10,(t*10+o)]})):Q(`${t*10} + ${o} = ?`,t*10+o,`${t} tens and ${o} ones make ${t*10+o}.`,fixN({a:t*10+o,opts:[t*10+o,t+o,o*10+t,t*10+o+10]}))};
+const digit=()=>{const n=R(2,9)*10+R(1,9),t=Math.floor(n/10),o=n%10;return Q(`In ${n}, what is the ${t} worth?`,t*10,`The ${t} is in the tens place, so it is worth ${t*10}.`,fixN({a:t*10,opts:[t*10,t,o,t*10+10]})).a!==undefined&&t!==o?Q(`In ${n}, what is the ${t} worth?`,t*10,`The ${t} is in the tens place, so it is worth ${t*10}.`,fixN({a:t*10,opts:[t*10,t,o,t*10+10]})):digit()};
+const steps=(d,up,from,to)=>()=>{const a=R(from,to),L=[0,1,2,3].map(i=>a+i*d*(up?1:-1)),x=L[3];return Q(L.slice(0,3).join(', ')+', ?',x,`The numbers go ${up?'up':'down'} by ${d} each time. Next is ${x}.`,{short:L.slice(0,3).join(', ')+`, <b>${x}</b>`,...pickN(x,[d,-d,1,-1,2,3].filter((v,i,A)=>A.indexOf(v)===i))})};
+const gap=()=>{const d=one([2,5,10]),a=R(1,6)*d,g=R(1,2),L=[0,1,2,3,4].map(i=>a+i*d),x=L[g];return Q('What number is missing?',x,`The numbers go up in ${d}s, so ${x} is missing.`,{key:'gp'+L+g,v:'',q:L.map((v,i)=>i===g?'?':v).join(', '),short:L.map((v,i)=>i===g?`<b>${v}</b>`:v).join(', '),...pickN(x,[1,-1,d,-d,3].filter((v,i,A)=>A.indexOf(v)===i))})};
+const more10=()=>{const n=R(11,88),k=one([1,10]),p=R(0,1),a=p?n+k:n-k;return Q(`What is ${k} ${p?'more':'less'} than ${n}?`,a,`${n} ${p?'+':'−'} ${k} = ${a}.`,pickN(a,k===10?[p?-10:10,1,-1,2,10,-20].filter((v,i,A)=>A.indexOf(v)===i):[1,-1,10,-10]))};
+const ORD=['1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
+const ordinal=()=>{const all=mix(['circle','square','triangle','star'].flatMap(k=>[0,1,2,3].map(c=>[k,c]))).slice(0,6),i=R(1,5),a=icon(...all[i]);return Q(`Which shape is ${ORD[i]}?`,a.v,`Count from the left: the ${ORD[i]} shape is the ${a.v}.`,{key:'or'+all+i,v:row(all,'Six shapes: '+all.map(e=>CN[e[1]]+' '+e[0]).join(', '),1),opts:mix([a,...mix(all.filter((_,j)=>j!==i)).slice(0,3).map(e=>icon(...e))])})};
+const ordNext=()=>{const i=R(1,8);return Q(`Who finishes just after the ${ORD[i-1]} runner?`,`The ${ORD[i]} runner`,`After ${ORD[i-1]} comes ${ORD[i]}.`,{opts:mix([i,i-1,i+1,i>1?i-2:i+2].filter((v,k,A)=>v>=0&&v<10&&A.indexOf(v)===k)).map(x=>`The ${ORD[x]} runner`)})};
+const comp=()=>{let a=R(11,99),b=R(0,3)?R(11,99):a%10*10+Math.floor(a/10);if(b<10)b=a;const s=a<b?'<':a>b?'>':'=';return B(`${a} ? ${b}`,s,s==='='?'Both numbers are the same.':`${a} is ${s==='<'?'less':'more'} than ${b}. The open side faces the bigger number.`,{short:`${a} &${s==='<'?'lt':s==='>'?'gt':'#61'}; ${b}`,opts:['<','=','>'].map(v=>({v,h:v==='<'?'&lt;':v==='>'?'&gt;':'='}))})};
+const order=()=>{const S=new Set();while(S.size<3)S.add(R(11,99));const L=[...S],u=[...L].sort((x,y)=>x-y),[a,b,c]=u;return Q('Which list goes from smallest to biggest?',u.join(', '),`${a} is the smallest and ${c} is the biggest.`,{key:'od'+u,opts:mix([[a,b,c],[c,b,a],[b,a,c],[a,c,b]]).map(x=>x.join(', '))})};
+const biggest=()=>{const S=new Set();while(S.size<4)S.add(R(11,99));const L=[...S],f=R(0,1),a=(f?Math.max:Math.min)(...L);return Q(`Which number is the ${f?'biggest':'smallest'}?`,a,`Look at the tens first. ${a} is the ${f?'biggest':'smallest'}.`,{key:'bg'+L+f,opts:L})};
+const round10=()=>{const q=GAMES.rounding.make(1),n=+q.key.slice(1),o=n<10?Math.floor(n/10)*10:0,lo=Math.floor(n/10)*10;return{...q,opts:mix([lo,lo+10,lo+20,lo>10?lo-10:lo+30].filter((v,i,A)=>A.indexOf(v)===i))}};
+/* times and sharing */
+const rep=()=>{const b=one([2,5,10]),n=R(3,5);return Q(`Which is the same as ${Array(n).fill(b).join(' + ')}?`,`${n} × ${b}`,`There are ${n} lots of ${b}, so it is ${n} × ${b} = ${n*b}.`,{opts:mix([`${n} × ${b}`,`${n+1} × ${b}`,`${n-1} × ${b}`,`${n} × ${b+1}`])})};
+const arr=()=>{const a=R(3,6),b=R(2,5);return R(0,1)?Q('Which multiplication matches the dots?',`${b} × ${a}`,`There are ${b} rows of ${a}, so it is ${b} × ${a} = ${a*b}.`,{key:'ar'+a+b,v:dots(a,b),opts:mix([`${b} × ${a}`,`${b+1} × ${a}`,`${b} × ${a+1}`,`${b-1} × ${a}`])}):Q('How many dots are there?',a*b,`${b} rows of ${a} make ${a*b}.`,{key:'ad'+a+b,v:dots(a,b),...pickN(a*b,[1,-1,a,-a])})};
+const shareQ=()=>{const d=one([2,3,4,5,10]),n=R(2,d>5?5:6),t=one(['sweets','cherries','stickers','pencils']);return Q(`Share ${d*n} ${t} between ${d} children. How many each?`,n,`${d*n} ÷ ${d} = ${n}, so each child gets ${n}.`,{hv:()=>dots(d,n),...pickN(n,[1,-1,2,3])})};
+const groupQ=()=>{const d=one([2,5,10]),n=R(2,6);return Q(`How many groups of ${d} can you make from ${d*n}?`,n,`Count in ${d}s until you reach ${d*n}. That is ${n} groups.`,{hv:()=>dots(n,d),...pickN(n,[1,-1,2,3])})};
+const repSub=()=>{const d=one([2,3,4,5]),n=R(2,5);return B(`${d*n}${` − ${d}`.repeat(n)} = 0, so ${d*n} ÷ ${d} = ?`,n,`You took away ${d} a total of ${n} times, so ${d*n} ÷ ${d} = ${n}.`,pickN(n,[1,-1,2,3]))};
+const dbl=()=>{const n=R(2,R(0,1)?10:20);return Q(`What is double ${n}?`,2*n,`Double means two lots. ${n} + ${n} = ${2*n}, the same as 2 × ${n}.`,pickN(2*n,[2,-2,1,-1,n]
+  .filter((v,i,A)=>A.indexOf(v)===i)))};
+const tab=S=>()=>{const a=one(S),b=R(1,10);return Q(`${b} × ${a} = ?`,a*b,a===1?`Any number times 1 stays the same.`:`Count in ${a}s, ${b} time${b>1?'s':''}: you reach ${a*b}.`,pickN(a*b,[a,-a,1,-1,2,3].filter((v,i,A)=>A.indexOf(v)===i)))};
+/* money */
+const coinTot=()=>{const L=Array.from({length:R(2,4)},()=>one([1,2,5,10,20])).sort((x,y)=>y-x),s=L.reduce((x,y)=>x+y);return Q('How much money is there?',s+'p',`${L.join(' + ')} = ${s}, so there is ${s}p.`,{key:'cn'+L,v:coins(L),opts:near(s,[1,-1,2,5,10]).map(x=>x+'p')})};
+const noteTot=()=>{const L=Array.from({length:R(2,3)},()=>one([5,10,20])).sort((x,y)=>y-x),s=L.reduce((x,y)=>x+y);return Q('How much money is there?','£'+s,`${L.join(' + ')} = ${s}, so there is £${s}.`,{key:'nt'+L,v:notes(L),opts:near(s,[5,-5,10,1]).map(x=>'£'+x)})};
+const coinTop=()=>{const L=mix([1,2,5,10,20,50]).slice(0,4),f=R(0,1),a=(f?Math.max:Math.min)(...L);return Q(`Which coin is worth the ${f?'most':'least'}?`,a+'p',`${a} is the ${f?'biggest':'smallest'} number, so the ${a}p coin is worth the ${f?'most':'least'}.`,{key:'ct'+L+f,v:coins(L),opts:L.map(x=>x+'p')})};
+const coinMany=()=>{const [c,t]=one([[1,5],[1,10],[2,10],[5,10],[5,20],[10,20],[10,50],[2,8],[5,25],[20,60],[10,40]]);return Q(`How many ${c}p coins make ${t}p?`,t/c,`Count in ${c}s until you reach ${t}. You need ${t/c}.`,pickN(t/c,[1,-1,2,3]))};
+const MIXES=[[10,5],[10,2],[5,2],[20,5],[20,10],[10,1],[20,2],[10,5,2],[10,5,1],[20,10,5],[5,2,1],[20,5,2],[50,10],[50,5],[10,2,2],[20,20,5]],S=L=>L.reduce((x,y)=>x+y),lbl=L=>L.map(x=>x+'p').join(' + ');
+const coinMake=()=>{const a=one(MIXES),O=[a];mix(MIXES).forEach(m=>{if(O.length<4&&O.every(o=>S(o)!==S(m)))O.push(m)});return Q(`Which coins make ${S(a)}p?`,lbl(a),`${a.join(' + ')} = ${S(a)}.`,{opts:mix(O).map(lbl)})};
+const change=()=>{const a=R(2,9),b=R(1,20-a>9?9:5);return Q(`A pen costs ${a}p and a rubber costs ${b}p. How much altogether?`,a+b+'p',`${a} + ${b} = ${a+b}, so it is ${a+b}p.`,{opts:near(a+b,[1,-1,2,3]).map(x=>x+'p')})};
+/* fractions */
+const pie=(n,k,even=true)=>{const A=even?Array.from({length:n+1},(_,i)=>i/n):n===2?[0,.3,1]:[0,.12,.5,.68,1],P=t=>[85+70*Math.sin(t*6.28319),85-70*Math.cos(t*6.28319)].map(v=>v.toFixed(1)).join(' ');return box(170,170,A.slice(0,-1).map((a,i)=>`<path d="M85 85L${P(a)}A70 70 0 ${A[i+1]-a>.5?1:0} 1 ${P(A[i+1]===1?.99999:A[i+1])}Z" fill="${i<k?'#8e6cbe':'#fff'}" ${INK}/>`).join(''),`A circle cut into ${n} parts${k?`, ${k} shaded`:''}`)};
+const strip=(n,k,even=true)=>{const W=even?Array(n).fill(200/n):n===2?[70,130]:[30,70,40,60];let x=5;return box(210,90,W.map((w,i)=>{const s=`<rect x="${x}" y="5" width="${w}" height="80" fill="${i<k?'#8e6cbe':'#fff'}" ${INK}/>`;x+=w;return s}).join(''),`A rectangle cut into ${n} parts${k?`, ${k} shaded`:''}`)};
+const FR=[[1,2],[1,4],[3,4],[1,3]].map(f=>({v:f.join('/'),h:frac(...f)}));
+const shaded=()=>{const [k,n]=one([[1,2],[1,4],[3,4],[1,3]]),p=R(0,1);return Q('What fraction is purple?',k+'/'+n,`There are ${n} equal parts and ${k} ${k>1?'are':'is'} purple, so it is ${k}/${n}.`,{key:'sh'+k+n+p,v:(p?pie:strip)(n,k),opts:FR})};
+const equal=()=>{const n=one([2,4]),e=R(0,1),p=R(0,1);return Q('Is this shape cut into equal parts?',e?'Yes':'No',e?`All ${n} parts are the same size.`:'The parts are different sizes.',{key:'eq'+n+e+p,v:(p?pie:strip)(n,0,!!e),opts:['Yes','No']})};
+const partName=()=>{const n=one([2,3,4]),p=R(0,1),N={2:'Halves',3:'Thirds',4:'Quarters'};return Q('What do we call these equal parts?',N[n],`${n} equal parts are called ${N[n].toLowerCase()}.`,{key:'pn'+n+p,v:(p?pie:strip)(n,0),opts:['Halves','Thirds','Quarters']})};
+const ofGroup=D=>()=>{const d=one(D),n=R(1,d===2?10:5);return Q(`What is ${frac(1,d)} of ${d*n}?`,n,`Share ${d*n} into ${d} equal groups. Each group has ${n}.`,{v:dots(n,d),...pickN(n,[1,2,-1,3])})};
+const three4=()=>{const n=R(1,6),k=one([2,3]);return Q(`What is ${frac(k,4)} of ${4*n}?`,k*n,`One quarter of ${4*n} is ${n}. ${k===2?'Two':'Three'} quarters is ${k} × ${n} = ${k*n}.`,pickN(k*n,[n,1,2,-1,3].filter((v,i,A)=>A.indexOf(v)===i)))};
+const divFrac=()=>{const d=one([2,4]),n=R(2,6);return B(`${frac(1,d)} of ${d*n} is the same as ${d*n} ÷ ?`,d,`To find one ${d===2?'half':'quarter'}, divide by ${d}. ${d*n} ÷ ${d} = ${n}.`,{opts:[1,2,3,4]})};
+/* the 18 units */
+const secs=facts([['How many minutes are in one hour?',60,'One hour is 60 minutes.',[24,30,100]],['How many seconds are in one minute?',60,'One minute is 60 seconds.',[10,24,100]],['How many hours are in one day?',24,'One day is 24 hours.',[12,30,60]],['How many minutes are in half an hour?',30,'Half of 60 minutes is 30 minutes.',[15,45,60]]]);
+const weeks=facts([['How many days are in one week?',7,'There are 7 days, from Monday to Sunday.',[5,10,12]],['How many months are in one year?',12,'There are 12 months, from January to December.',[7,10,24]]]);
+const qtr=facts([['How many quarters make one whole?',4,'Four quarters make one whole.',[2,3,8]],['How many quarters make one half?',2,'Two quarters are the same as one half.',[1,3,4]],['How many halves make one whole?',2,'Two halves make one whole.',[1,3,4]]]);
+const conv=facts([['How many centimetres are in one metre?',100,'One metre is 100 centimetres.',[10,50,60]],['How many grams are in one kilogram?',1000,'One kilogram is 1000 grams.',[10,60,100]],['How many millilitres are in one litre?',1000,'One litre is 1000 millilitres.',[10,60,100]]]);
+const pound=facts([['How many 10p coins make £1?',10,'Ten 10p coins make 100p, which is £1.',[5,20,100]],['How many 50p coins make £1?',2,'50p + 50p = 100p, which is £1.',[4,5,10]],['How many 20p coins make £1?',5,'Five 20p coins make 100p, which is £1.',[2,4,10]],['How many pence make £1?','100p','£1 is the same as 100p.',['10p','50p','20p']]]);
+const cm=['centimetres (cm)','metres (m)'],kg=['grams (g)','kilograms (kg)'],lt=['millilitres (ml)','litres (l)'];
+const UNITS=[
+ ['Numbers to 100','num','Reading and writing numbers to 20 and to 100, estimating and counting',[n2w(11,20),w2n(5,20),n2w(21,99),w2n(21,100),count(2,8),guess]],
+ ['Addition and subtraction','add','Facts for 10, pairs to 20, small numbers and multiples of 10',[linkQ,pair(10),pair(20),addTo20,subTo20,small(3),tensAdd]],
+ ['Shapes, direction and movement','shape','2D and 3D shapes, patterns and pictures',[twoD,sides,threeD,like,faces3,pattern,pattern]],
+ ['Statistical methods and chance','graph','Pictograms, block graphs, Venn and Carroll diagrams',[chartQ([1]),chartQ([1],['pic']),chartQ([1],['block']),venn,carroll]],
+ ['Multiplication and division','times','Counting in twos, fives and tens, arrays, sharing and grouping',[seq([2,5,10],1,6),rep,arr,shareQ,groupQ,repSub]],
+ ['Time and measurement','clock','Time and length',[clockQ([0,30]),clockQ([0,30]),day,weeks,measure,longer,unitQ(cm)]],
+ ['Addition and subtraction','add','Facts for 20, multiples of 10, estimates, 2-digit and 1-digit numbers',[pair(20),tensAdd,tensSub,est,small(4),add21,sub21]],
+ ['Money','coin','Coins and notes, total amounts and making amounts',[coinTop,coinTot,coinTot,noteTot,coinMany,coinMake,change,pound]],
+ ['Number pattern and place value','num','Tens and ones, counting in tens, ones, fives and twos',[tensOnes,part,count(3,9),steps(10,1,11,65),steps(10,0,45,99),steps(1,0,25,95),seq([5],2,15),seq([2],5,30)]],
+ ['Time and measurement','clock','Time, length and mass',[clockQ([0,30]),secs,later,month,measure,lenDiff,heavy,mass,unitQ(kg),unitQ(cm)]],
+ ['Shapes, direction and movement','shape','Symmetry, position and movement',[sym,sym,symLetter,turn,turn,move,walk]],
+ ['Fractions','pie','Equal parts and fractions of a group',[equal,partName,shaded,shaded,ofGroup([2]),ofGroup([4]),qtr]],
+ ['Statistical methods and chance','graph','Pictograms, block graphs, Venn and Carroll diagrams, chance',[chartQ([2,5,10],['pic']),chartQ([2,10],['pic']),chartQ([1],['block']),venn,carroll,chance,chance]],
+ ['Number pattern and place value','num','Patterns, ordinals, tens and ones, comparing, ordering and rounding',[gap,ordinal,ordNext,digit,part,more10,comp,order,biggest,round10]],
+ ['Addition and subtraction','add','Mental strategies, estimates, 2-digit numbers and facts to 100',[mental,est,add22,add22,sub22,sub22,pair(100,10),pair(100,5)]],
+ ['Multiplication and division','times','Doubling, tables of 1, 2, 5 and 10, arrays, sharing and grouping',[dbl,tab([1,2]),tab([2]),tab([5]),tab([10]),arr,shareQ,groupQ,repSub]],
+ ['Fractions','pie','Dividing to find fractions, one, two and three quarters',[divFrac,ofGroup([2,4]),three4,three4,shaded,qtr]],
+ ['Time and measurement','clock','Time, capacity and measures',[clockQ([0,15,30,45]),clockQ([15,45]),secs,later,jug,jug,holds,unitQ(lt),unitQ([...lt,...kg]),conv]]];
+const UICON={
+ num:c=>`<g fill="${c}" ${INK}><rect x="22" y="78" width="58" height="58" rx="12"/><rect x="82" y="78" width="58" height="58" rx="12"/><rect x="44" y="12" width="74" height="66" rx="16"/></g>${face(81,42,.95,1)}<g font-family="var(--display)" font-weight="800" font-size="34" text-anchor="middle" fill="#20312d"><text x="51" y="119">1</text><text x="111" y="119">2</text></g>`,
+ add:c=>`<path d="M60 14H100V54H140V94H100V134H60V94H20V54H60Z" fill="${c}" ${INK}/>${face(80,72,.95,2)}`,
+ shape:c=>`<path d="M80 14L146 132H14Z" fill="${c}" ${INK}/>${face(80,92,.95,3)}`,
+ graph:c=>`<g fill="${c}" ${INK}><rect x="16" y="84" width="34" height="50" rx="6"/><rect x="110" y="62" width="34" height="72" rx="6"/><rect x="50" y="16" width="60" height="118" rx="10"/></g>${face(80,54,.85,4)}`,
+ times:c=>`<path d="M80 14H100V54H140V94H100V134H60V94H20V54H60V14Z" transform="rotate(45 80 74)" fill="${c}" ${INK}/>${face(80,72,.9,5)}`,
+ clock:c=>`<g ${INK} fill="#fff"><circle cx="42" cy="28" r="16"/><circle cx="118" cy="28" r="16"/></g><circle cx="80" cy="78" r="58" fill="${c}" ${INK}/><path d="M80 32V44M80 124V114M34 78H44M126 78H116" ${INK}/>${face(80,74,.9,1)}`,
+ coin:c=>`<circle cx="80" cy="76" r="60" fill="${c}" ${INK}/><circle cx="80" cy="76" r="48" fill="none" stroke="#20312d" stroke-width="2" stroke-dasharray="4 7"/>${face(80,72,1,2)}`,
+ pie:c=>`<path d="M74 80V20A60 60 0 1 0 134 80Z" fill="${c}" ${INK}/><path d="M88 66V8A58 58 0 0 1 146 66Z" fill="#fff" ${INK}/>${face(70,96,.85,3)}`};
+const unitPic=i=>`<svg viewBox="0 0 160 142" aria-hidden="true">${UICON[UNITS[i][1]](['#ffd166','#7cc6fe','#8fd694','#ffa98f','#c3a6f0','#ff9ccb'][(i*5+Math.floor(i/6))%6])}</svg>`;
+
 /* game cards */
 const ART={
  multiply:Array.from({length:24},(_,i)=>`<circle class="a-pop" style="--i:${i}" cx="${35+(i%6)*30}" cy="${20+Math.floor(i/6)*30}" r="11" fill="${i%6===5?'#ff9f1c':'#3a86ff'}"/>`).join(''),
@@ -517,9 +704,11 @@ $('grid').innerHTML=Object.entries(GAMES).map(([id,g])=>`<button class="game" da
 const cards=[...document.querySelectorAll('.game')];
 GAMES.practice={name:'Practice',c:'#a10c7b',mascot:PEN,blurb:'Ten questions from all six games.',how:'Take your time. If you slip, you get a clue and another try.',lv:['Easy','Medium','Hard'],
   make:l=>GAMES[one(['multiply','fraction','shape','decimal','algebra','rounding'])].make(l)};
-YEARS.forEach((t,i)=>{GAMES['year'+(i+1)]={name:`Year ${i+1} quiz`,c:YC[i],mascot:buddy(i+1),quiz:true,year:i+1,topics:t,blurb:'Ready for 10 questions?',how:'You get one try at each question. If you miss one, you will see how it works.'}});
+YEARS.forEach((t,i)=>{if(i===1)return;GAMES['year'+(i+1)]={name:`Year ${i+1} quiz`,c:YC[i],mascot:buddy(i+1),quiz:true,next:i<5?['year'+(i+2),'Year '+(i+2)]:null,home:'quizzes',topics:t,blurb:'Ready for 10 questions?',how:'You get one try at each question. If you miss one, you will see how it works.'}});
+UNITS.forEach((u,i)=>{GAMES['year2-unit'+(i+1)]={name:`Year 2, Unit ${i+1}`,c:YC[1],mascot:unitPic(i),quiz:true,next:i<17?['year2-unit'+(i+2),'Unit '+(i+2)]:null,home:'year2',topics:u[3],blurb:u[0],how:u[2]+'. You get one try at each question.'}});
+$('units').innerHTML=[0,1,2].map(t=>`<h3 class="term">Term ${t+1}</h3><div class="years units">${UNITS.slice(t*6,t*6+6).map((u,k)=>{const n=t*6+k+1;return `<a class="tile" href="#year2-unit${n}" data-id="year2-unit${n}"><span class="pic">${unitPic(n-1)}</span><b>Unit ${n}</b><small>${u[0]}</small><span class="mini"></span></a>`}).join('')}</div>`).join('');
 $('i-games').innerHTML=PAD;$('i-practice').innerHTML=PEN;
-$('years').innerHTML=YEARS.map((_,i)=>`<a class="tile" href="#year${i+1}" data-id="year${i+1}"><span class="pic">${buddy(i+1)}</span><b>Year ${i+1} quizzes</b><span class="mini"></span></a>`).join('');
+$('years').innerHTML=YEARS.map((_,i)=>`<a class="tile" href="#year${i+1}"${i===1?'':` data-id="year${i+1}"`}><span class="pic">${buddy(i+1)}</span><b>Year ${i+1} quizzes</b>${i===1?'<small>18 unit quizzes</small>':'<span class="mini"></span>'}</a>`).join('');
 const tiles=[...document.querySelectorAll('.tile')],wave=(t,d=0)=>setTimeout(()=>{t.classList.remove('hi');void t.offsetWidth;t.classList.add('hi')},d);
 tiles.forEach(t=>t.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')wave(t)}));
 const play=c=>{c.classList.remove('run');void c.offsetWidth;c.classList.add('run')};
@@ -543,11 +732,11 @@ function track(p,hop){
   const h=t.querySelector('.hopper'),x=p/max*100+'%';h.style.left=x;t.querySelector('i').style.width=x;
   if(hop){h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop')}}
 function stop(){clearInterval(clock);clearTimeout(wait)}
-function open(i){stop();id=i;G=GAMES[i];$('stage').style.setProperty('--c',G.c);$('gname').textContent=G.name;$('ptitle').textContent=G.quiz?'Quizzes':id==='practice'?'Practice':'Games';track(0);
+function open(i){stop();id=i;G=GAMES[i];$('stage').style.setProperty('--c',G.c);$('gname').textContent=G.name;$('ptitle').textContent=G.home==='year2'?'Year 2 quizzes':G.quiz?'Quizzes':id==='practice'?'Practice':'Games';track(0);
   $('panel').innerHTML=`${G.mascot?`<div class="mascot">${G.mascot}</div>`:''}<p class="q">${G.blurb}</p><p style="margin-top:12px">${G.how}</p>${G.quiz?'<br>':`<div class="levels" role="group" aria-label="Choose a level">${G.lv.map((t,k)=>`<button class="chip" data-l="${k+1}" aria-pressed="${k+1===level}">${t} <span class="mini" style="color:inherit">${starText(save.stars[i+(k+1)]||0)}</span></button>`).join('')}</div>`}<button class="btn" id="start">Start</button>`;
   $('panel').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{level=+b.dataset.l;$('panel').querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $('start').onclick=start}
-function start(){stop();if(G.quiz)deck=mix(G.topics);n=0;right=0;missed=[];seen=new Set();left=TIME;track(0);next();
+function start(){stop();if(G.quiz){deck=[];while(deck.length<LEN)deck.push(...mix(G.topics));deck.length=LEN}n=0;right=0;missed=[];seen=new Set();left=TIME;track(0);next();
   if(G.timed)clock=setInterval(()=>{if(done&&tries)return;if(document.hidden)return;left--;track(TIME-left);if(left<=0)finish()},1000)}
 function next(){clearTimeout(wait);if(!G.timed&&n>=LEN)return finish();
   let k=0;do q=G.quiz?deck[n]():G.make(level);while(seen.has(q.key)&&++k<60);seen.add(q.key);n++;tries=0;done=false;
@@ -581,8 +770,8 @@ function finish(){stop();const cut=G.timed?[6,12,18]:[5,7,9],s=cut.filter(c=>rig
   $('panel').innerHTML=`<div class="stars" role="img" aria-label="${s} of 3 stars">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<s?'on':''}" style="--i:${i}"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></svg>`).join('')}</div>
    <p class="q" id="res" tabindex="-1">${G.timed?`${right} right in ${TIME} seconds`:G.quiz?`You got ${right} out of ${LEN}`:`${right} of ${LEN} right first time`}</p><p>${msg}</p>
    ${missed.length?`<p style="margin-top:18px;font-weight:700">Worth another look</p><ul class="missed">${missed.slice(0,8).map(m=>`<li>${m}</li>`).join('')}</ul>`:''}
-   <div class="row" style="margin-top:22px;justify-content:center"><button class="btn" id="again">Play again</button>${G.quiz?(G.year<6&&s>1?`<button class="btn quiet" id="up">Try Year ${G.year+1}</button>`:''):level<3&&s>1?'<button class="btn quiet" id="up">Try the next level</button>':''}<button class="btn quiet" id="other">${G.quiz?'Choose another quiz':'Choose another game'}</button></div>`;
-  $('again').onclick=start;if($('up'))$('up').onclick=()=>{if(G.quiz)location.hash='year'+(G.year+1);else{level++;start()}};$('other').onclick=()=>{location.hash=G.quiz?'quizzes':'arcade'};$('res').focus({preventScroll:true});
+   <div class="row" style="margin-top:22px;justify-content:center"><button class="btn" id="again">Play again</button>${G.quiz?(G.next&&s>1?`<button class="btn quiet" id="up">Try ${G.next[1]}</button>`:''):level<3&&s>1?'<button class="btn quiet" id="up">Try the next level</button>':''}<button class="btn quiet" id="other">${G.quiz?'Choose another quiz':'Choose another game'}</button></div>`;
+  $('again').onclick=start;if($('up'))$('up').onclick=()=>{if(G.quiz)location.hash=G.next[0];else{level++;start()}};$('other').onclick=()=>{location.hash=G.quiz?G.home:'arcade'};$('res').focus({preventScroll:true});
   if(s){tone([523,659,784,1047]);burst($('panel'),12*s)}}
 function burst(el,count){if(calm.matches||!document.body.animate)return;const r=el.getBoundingClientRect(),C=['#3a86ff','#ff9f1c','#2a9d8f','#e76f51','#8e6cbe'];
   for(let i=0;i<count;i++){const s=document.createElement('span');s.className='fly';s.setAttribute('aria-hidden','true');s.textContent=one(['+','−','×','÷','=','★']);s.style.color=one(C);s.style.left=r.left+r.width/2+'px';s.style.top=r.top+Math.min(r.height/3,140)+'px';document.body.append(s);
@@ -600,13 +789,13 @@ function burst(el,count){if(calm.matches||!document.body.animate)return;const r=
 
 /* pages: home, arcade, and one play page for games, practice and quizzes */
 function route(first){
-  const p=location.hash.slice(1),play=Object.hasOwn(GAMES,p),arc=p==='arcade',home=!play&&!arc;stop();
-  $('top').hidden=$('v-home').hidden=!home;$('v-arcade').hidden=!arc;$('v-play').hidden=!play;
-  document.title=(play?GAMES[p].name+' | ':arc?'Games | ':'')+'MathTime';
-  if(play){open(p);const g=GAMES[p],b=$('back');b.href=g.quiz?'#quizzes':p==='practice'?'#games':'#arcade';b.textContent=g.quiz?'Back to quizzes':p==='practice'?'Back to home':'Back to all games'}
+  const p=location.hash.slice(1),play=Object.hasOwn(GAMES,p),arc=p==='arcade',un=p==='year2',home=!play&&!arc&&!un;stop();
+  $('top').hidden=$('v-home').hidden=!home;$('v-arcade').hidden=!arc;$('v-units').hidden=!un;$('v-play').hidden=!play;
+  document.title=(play?GAMES[p].name+' | ':arc?'Games | ':un?'Year 2 quizzes | ':'')+'MathTime';
+  if(play){open(p);const g=GAMES[p],b=$('back');b.href=g.quiz?'#'+g.home:p==='practice'?'#games':'#arcade';b.textContent=g.home==='year2'?'Back to Year 2':g.quiz?'Back to quizzes':p==='practice'?'Back to home':'Back to all games'}
   const s=home&&$('s-'+p);
   if(s)s.scrollIntoView({behavior:first===true||calm.matches?'auto':'smooth'});else scrollTo({top:0,behavior:'instant'});
-  if(first!==true&&!home)(play?$('ptitle'):$('v-arcade').querySelector('h2')).focus({preventScroll:true})}
+  if(first!==true&&!home)(play?$('ptitle'):$(un?'v-units':'v-arcade').querySelector('h2')).focus({preventScroll:true})}
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&(a.getAttribute('href')===location.hash||(a.getAttribute('href')==='#'&&!location.hash))){e.preventDefault();route()}});
 $('sound').onclick=()=>{save.sound=!save.sound;store();showSaved();tone([659])};
