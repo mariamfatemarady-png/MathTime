@@ -165,6 +165,19 @@ nav div{align-items:center;gap:10px!important}
 .run .a-hop{animation:ahop 1.5s ease-in-out both}
 @keyframes ahop{0%{transform:translate(-54px,0)}17%{transform:translate(-45px,-34px)}33%{transform:translate(-36px,0)}50%{transform:translate(-27px,-34px)}66%{transform:translate(-18px,0)}83%{transform:translate(-9px,-34px)}100%{transform:none}}
 
+.a-hh,.a-mh{transform-box:view-box!important;transform-origin:110px 67px!important}
+.run .a-mh{animation:aspin 1.7s cubic-bezier(.5,0,.2,1) both}.run .a-hh{animation:aspin2 1.7s cubic-bezier(.5,0,.2,1) both}
+@keyframes aspin{from{transform:rotate(-720deg)}}@keyframes aspin2{from{transform:rotate(-60deg)}}
+
+/* set-the-clock */
+.setbox{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.visual #setc{width:min(100%,270px);max-height:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#setc:active{cursor:grabbing}
+.hand{transform-box:view-box;transform-origin:100px 100px}
+.slow .hand{transition:transform .35s ease-out}
+.setb{display:grid;grid-template-columns:auto 48px 48px;gap:8px 10px;align-items:center;font-weight:700}
+.setb span{text-align:right}.setb .chip{padding:0;font-size:22px;line-height:1}
+
 /* play area */
 .play{background:var(--sage);padding-block:20px 62px;min-height:70vh}
 .play-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:26px}
@@ -287,7 +300,7 @@ footer button{background:none;border:0;color:#cfe3da;text-decoration:underline;t
 <section class="home-games" id="s-games"><div class="wrap">
   <h2>Games</h2>
   <div class="duo">
-    <a class="tile" href="#arcade" style="--t:#ffe1f0"><span class="pic" id="i-games"></span><b>Games</b><small>Pick one of six games</small></a>
+    <a class="tile" href="#arcade" style="--t:#ffe1f0"><span class="pic" id="i-games"></span><b>Games</b><small>Pick one of seven games</small></a>
     <a class="tile" href="#practice" style="--t:#dcf0ff"><span class="pic" id="i-practice"></span><b>Practice</b><small>A mix of everything, no clock</small></a>
   </div>
 </div></section>
@@ -326,6 +339,7 @@ footer button{background:none;border:0;color:#cfe3da;text-decoration:underline;t
     <button class="chip" data-f="fractions" aria-pressed="false">Fractions</button>
     <button class="chip" data-f="geometry" aria-pressed="false">Geometry</button>
     <button class="chip" data-f="algebra" aria-pressed="false">Algebra</button>
+    <button class="chip" data-f="time" aria-pressed="false">Time</button>
   </div>
   <div class="games" id="grid"></div>
 </div></section>
@@ -467,7 +481,7 @@ const fOpts=(p,q,c)=>{const S=[[p,q]];mix(c).forEach(f=>{if(S.length<4&&f[0]>0&&
 const box=(w,h,inner,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inner}</svg>`;
 const INK='stroke="#20312d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 function frames(n,c='#ff9f1c',off=0){const k=n>10?2:1;let s='';for(let f=0;f<k;f++)for(let i=0;i<10;i++){const x=6+f*200+(i%5)*37,y=6+Math.floor(i/5)*37,m=f*10+i;s+=`<rect x="${x}" y="${y}" width="37" height="37" fill="#fff" stroke="#20312d" stroke-width="2.5"/>`;if(m<n)s+=`<circle class="landing" style="animation-delay:${m*.04}s" cx="${x+18.5}" cy="${y+18.5}" r="12" fill="${m<n-off?c:'#3a86ff'}"/>`}return box(k*200-3,86,s,n+' counters')}
-function clockPic(h,m){let s=`<circle cx="100" cy="100" r="92" fill="#fff" stroke="#20312d" stroke-width="6"/>`;for(let i=1;i<=12;i++){const a=i*Math.PI/6;s+=`<text x="${(100+74*Math.sin(a)).toFixed(1)}" y="${(106-74*Math.cos(a)).toFixed(1)}" text-anchor="middle" font-size="18">${i}</text>`}
+function clockPic(h,m){let s=`<circle cx="100" cy="100" r="92" fill="#fff" stroke="#20312d" stroke-width="6"/>`;if(m%5)s+=ticks60();for(let i=1;i<=12;i++){const a=i*Math.PI/6;s+=`<text x="${(100+74*Math.sin(a)).toFixed(1)}" y="${(106-74*Math.cos(a)).toFixed(1)}" text-anchor="middle" font-size="18">${i}</text>`}
   const H=(d,l,w,c)=>`<line x1="100" y1="100" x2="${(100+l*Math.sin(d)).toFixed(1)}" y2="${(100-l*Math.cos(d)).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   return box(200,200,s+H((h%12+m/60)*Math.PI/6,36,9,'#20312d')+H(m*Math.PI/30,58,5,'#a10c7b')+'<circle cx="100" cy="100" r="7" fill="#20312d"/>','A clock face')}
 const rect=(w,h,u='cm')=>{const k=Math.min(230/w,110/h),W=Math.max(w*k,60),H=Math.max(h*k,36);return box(320,170,`<rect x="${160-W/2}" y="${72-H/2}" width="${W}" height="${H}" fill="#ffe3b8" ${INK}/><text x="160" y="${72+H/2+27}" text-anchor="middle" font-size="19">${w} ${u}</text><text x="${160+W/2+10}" y="78" font-size="19">${h} ${u}</text>`,`Rectangle ${w} ${u} by ${h} ${u}`)};
@@ -1276,10 +1290,35 @@ const ART={
  rounding:'<path d="M10 95H210'+Array.from({length:11},(_,i)=>`M${20+i*18} ${i%10?90:80}V${i%10?100:110}`).join('')+'" stroke="#20312d" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="95" r="17" fill="none" stroke="#e76f51" stroke-width="5"/><circle class="a-hop" cx="200" cy="82" r="12" fill="#4f8a3c" stroke="#20312d" stroke-width="4"/>'
 };
 const starText=n=>n?'★'.repeat(n):'';
+/* clock game: read the time, or set it by moving the hands */
+function ticks60(){let d='';for(let i=0;i<60;i++){const a=i*Math.PI/30,k=i%5?85:82;d+=`M${(100+89*Math.sin(a)).toFixed(1)} ${(100-89*Math.cos(a)).toFixed(1)}L${(100+k*Math.sin(a)).toFixed(1)} ${(100-k*Math.cos(a)).toFixed(1)}`}return `<path d="${d}" stroke="#20312d" stroke-width="1.500"/>`}
+const cT=(h,m)=>`${(h+11)%12+1}:${String(m).padStart(2,'0')}`,cSay=(h,m)=>{const H=(h+11)%12+1,N=H%12+1;return m===0?H+' o’clock':m===30?'half past '+H:m===15?'quarter past '+H:m===45?'quarter to '+N:m<30?`${m} minutes past ${H}`:`${60-m} minutes to ${N}`},cUp=s=>s[0].toUpperCase()+s.slice(1);
+const cWhy=(h,m)=>m===0?`The long hand points to 12 and the short hand points to ${h}.`:m===30?`The long hand points to 6, which is half past. The short hand is halfway after ${h}.`:m%5?`The long hand is ${m%5} small mark${m%5>1?'s':''} after ${m-m%5} minutes, so it is ${m} minutes past ${h}.`:`The long hand points to ${m/5}, and ${m/5} × 5 = ${m} minutes. The short hand has gone past ${h}.`;
+function setQ(h,m,ask,step){let t=0;const goal=h%12*60+m;
+  const draw=(x,slow)=>{t=(x%720+720)%720;const b=$('setc');if(!b)return;b.classList.toggle('slow',!!slow);b.querySelector('.hh').style.transform=`rotate(${x/2}deg)`;b.querySelector('.mh').style.transform=`rotate(${x*6}deg)`};
+  let raw=0;const mv=(d,sl)=>{if(done)return;raw+=d;draw(raw,sl);$('ans').value=t;$('setc').setAttribute('aria-label','Clock showing '+cT(Math.floor(t/60),t%60))};
+  return{key:'set'+goal+step,q:`Set the clock to ${ask}`,short:`Set the clock to ${ask}`,a:goal,set:true,
+    v:`<div class="setbox"><svg id="setc" viewBox="0 0 200 200" role="img" aria-label="Clock showing 12:00"><circle cx="100" cy="100" r="95" fill="#fff" stroke="#20312d" stroke-width="6"/>${ticks60()}${Array.from({length:12},(_,i)=>{const a=(i+1)*Math.PI/6;return `<text x="${(100+72*Math.sin(a)).toFixed(1)}" y="${(106-72*Math.cos(a)).toFixed(1)}" text-anchor="middle" font-size="18">${i+1}</text>`}).join('')}<g class="hand hh"><path d="M100 100V63" stroke="#20312d" stroke-width="10" stroke-linecap="round"/></g><g class="hand mh"><path d="M100 100V50" stroke="#a10c7b" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="49" r="8.500" fill="#ff9ccb" stroke="#a10c7b" stroke-width="3"/></g><circle cx="100" cy="100" r="8" fill="#20312d"/></svg><div class="setb"><span>Short hand</span><button type="button" class="chip" data-d="-60" aria-label="Short hand back 1 hour">−</button><button type="button" class="chip" data-d="60" aria-label="Short hand on 1 hour">+</button><span>Long hand</span><button type="button" class="chip" data-d="${-step}" aria-label="Long hand back ${step} minutes">−</button><button type="button" class="chip" data-d="${step}" aria-label="Long hand on ${step} minutes">+</button></div></div>`,
+    init(){const s=$('setc');document.querySelectorAll('.setb button').forEach(b=>b.onclick=()=>mv(+b.dataset.d,true));let on=null,last=0,acc=0;
+      const ang=e=>{const b=s.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;return{a:(Math.atan2(x,-y)/Math.PI*180+360)%360,r:Math.hypot(x,y)/b.width*200}};
+      const near=(p,q)=>Math.abs((p-q+540)%360-180);
+      s.onpointerdown=e=>{if(done)return;const p=ang(e),dh=near(p.a,t/2%360),dm=near(p.a,t*6%360);on=p.r<46&&dh<dm+1?'h':'m';try{s.setPointerCapture(e.pointerId)}catch(x){}last=on==='h'?t/2%360:t*6%360;acc=0;s.onpointermove(e);e.preventDefault()};
+      s.onpointermove=e=>{if(!on||done)return;const p=ang(e);acc+=(p.a-last+540)%360-180;last=p.a;const u=on==='h'?30:step*6,k=Math.round(acc/u);if(k){acc-=k*u;mv(k*(on==='h'?60:step))}};
+      s.onpointerup=s.onpointercancel=()=>{on=null}},
+    onWrong(g){const G2=Math.floor(g/60)||12,M2=g%60;return M2===m?`The long hand is right. Move the short hand from ${G2} to ${h}.`:G2%12===h%12?`The short hand is right. Check the long hand.`:`Your clock shows ${cT(G2,M2)}. Set the long hand first, then the short hand.`},
+    onDone(){let d=goal-t;if(d>360)d-=720;if(d<-360)d+=720;raw+=d;draw(raw,true)},why:cWhy(h,m)+(m&&m!==30?` That is ${cSay(h,m)}.`:'')}}
+function clockQn(l){const h=R(1,12),k=R(0,l===3?3:2);let m;
+  if(l===1){m=one([0,30]);if(k===2&&(h!==12||m))return setQ(h,m,cSay(h,m),30);const f=(x,y)=>cUp(cSay(x,y));return{key:'ck'+h+m,q:'What time is it?',short:f(h,m),v:clockPic(h,m),opts:mix([f(h,m),f(h,30-m),f(h%12+1,m),f(h%12+1,30-m)]),a:f(h,m),hint:'Look at the long hand first. On 12 it is o’clock, and on 6 it is half past.',why:cWhy(h,m)}}
+  if(l===2){m=k===0?one([15,45]):R(1,11)*5;if(k===2)return setQ(h,m,R(0,1)?cT(h,m):cSay(h,m),5);const f=k===0?(x,y)=>cUp(cSay(x,y)):cT;return{key:'ck'+h+m+k,q:'What time is it?',short:f(h,m),v:clockPic(h,m),opts:k===0?mix([f(h,15),f(h,45),f(h%12+1,m),f((h+10)%12+1,m)]):mix([f(h,m),f(h+1,m),f(h,m===55?35:m+5),f(h,m===5?20:m-5)]),a:f(h,m),hint:'Count in fives from 12 to the long hand. That gives you the minutes.',why:cWhy(h,m)}}
+  if(k===2){m=R(1,11)*5;const p=R(0,1)&&h<12;return setQ(h,m,p?`${String(h+12).padStart(2,'0')}:${String(m).padStart(2,'0')}`:cSay(h,m),5)}
+  if(k===3){m=R(0,11)*5;const d=one([10,20,25,35,40,50]),e=h*60+m+d,E=x=>cT(Math.floor(x/60),x%60);return{key:'cl'+h+m+d,q:`What time will it be in ${d} minutes?`,short:`${cT(h,m)} and ${d} minutes is ${E(e)}`,v:clockPic(h,m),opts:mix([E(e),E(e+60),E(e+5),E(e-10)]),a:E(e),hint:`The clock shows ${cT(h,m)}. Count on ${d} minutes.`,why:`The clock shows ${cT(h,m)}. ${d} minutes later it is ${E(e)}.`}}
+  do m=R(1,59);while(m%5===0);return{key:'ck'+h+m,q:'What time is it?',short:cT(h,m),v:clockPic(h,m),opts:mix([cT(h,m),cT(h+1,m),cT(h,m>54?m-5:m+5),cT(h,m%5===4?m-1:m+1)]),a:cT(h,m),hint:'Count in fives to the last big number, then add the small marks.',why:cWhy(h,m)}}
+GAMES.clock={name:'Clock Challenge',cat:'time',c:'#1f9bcf',t:'#d3f0fb',blurb:'Read the clock, then move the hands to set the time.',how:'Read the time, or drag the hands to set the clock.',lv:['O’clock and half past','Quarters and 5 minutes','To the minute'],make:clockQn};
+ART.clock=`<circle cx="110" cy="67" r="60" fill="#fff" stroke="#20312d" stroke-width="6"/><path d="M110 15v9M110 110v9M58 67h9M153 67h9" stroke="#20312d" stroke-width="5" stroke-linecap="round"/><circle cx="92" cy="80" r="5.500" fill="#20312d"/><circle cx="128" cy="80" r="5.500" fill="#20312d"/><path d="M102 90Q110 98 118 90" fill="none" stroke="#20312d" stroke-width="4" stroke-linecap="round"/><g class="a-hh"><path d="M110 67L136 52" stroke="#20312d" stroke-width="7" stroke-linecap="round"/></g><g class="a-mh"><path d="M110 67V28" stroke="#a10c7b" stroke-width="5" stroke-linecap="round"/></g><circle cx="110" cy="67" r="5" fill="#20312d"/>`;
 $('grid').innerHTML=Object.entries(GAMES).map(([id,g])=>`<button class="game" data-id="${id}" data-cat="${g.cat}" style="--t:${g.t}"><div class="art" aria-hidden="true"><svg viewBox="0 0 220 134">${ART[id]}</svg></div><h3>${g.name}<span class="mini"></span></h3><p>${g.blurb}</p></button>`).join('');
 const cards=[...document.querySelectorAll('.game')];
-GAMES.practice={name:'Practice',c:'#a10c7b',mascot:PEN,blurb:'Ten questions from all six games.',how:'Take your time. If you slip, you get a clue and another try.',lv:['Easy','Medium','Hard'],
-  make:l=>GAMES[one(['multiply','fraction','shape','decimal','algebra','rounding'])].make(l)};
+GAMES.practice={name:'Practice',c:'#a10c7b',mascot:PEN,blurb:'Ten questions from all seven games.',how:'Take your time. If you slip, you get a clue and another try.',lv:['Easy','Medium','Hard'],
+  make:l=>GAMES[one(['multiply','fraction','shape','decimal','algebra','rounding','clock'])].make(l)};
 YEARS.forEach((t,i)=>{if(BOOK[i+1])return;GAMES['year'+(i+1)]={name:`Year ${i+1} quiz`,c:YC[i],mascot:buddy(i+1),quiz:true,next:i<5?['year'+(i+2),'Year '+(i+2)]:null,home:'quizzes',topics:t,blurb:'Ready for 10 questions?',how:'You get one try at each question. If you miss one, you will see how it works.'}});
 Y.forEach(y=>BOOK[y].forEach((u,i)=>{GAMES[`year${y}-unit${i+1}`]={name:`Year ${y}, Unit ${i+1}`,c:YC[y-1],mascot:unitPic(BOOK[y],i),quiz:true,next:i<17?[`year${y}-unit${i+2}`,'Unit '+(i+2)]:null,home:'year'+y,topics:u[3],blurb:u[0],how:u[2]+'. You get one try at each question.'}}));
 $('units').innerHTML=Y.map(y=>`<div id="u${y}">`+[0,1,2].map(t=>`<h3 class="term">Term ${t+1}</h3><div class="years units">${BOOK[y].slice(t*6,t*6+6).map((u,k)=>{const n=t*6+k+1;return `<a class="tile" href="#year${y}-unit${n}" data-id="year${y}-unit${n}"><span class="pic">${unitPic(BOOK[y],n-1)}</span><b>Unit ${n}</b><small>${u[0]}</small><span class="mini"></span></a>`}).join('')}</div>`).join('')+'</div>').join('');
@@ -1319,12 +1358,13 @@ function start(){stop();if(G.quiz){deck=[];while(deck.length<LEN)deck.push(...mi
   if(G.timed)clock=setInterval(()=>{if(done&&tries)return;if(document.hidden)return;left--;track(TIME-left);if(left<=0)finish()},1000)}
 function next(){clearTimeout(wait);if(!G.timed&&n>=LEN)return finish();
   let k=0;do q=G.quiz?deck[n]():G.make(level);while(seen.has(q.key)&&++k<60);seen.add(q.key);n++;tries=0;done=false;
+  setTimeout(()=>q.init&&q.init());
   const opts=q.opts&&q.opts.map(o=>typeof o==='object'?o:{v:String(o),h:String(o)});
-  $('panel').innerHTML=`<div class="enter" style="width:100%;display:flex;flex-direction:column;align-items:center"><p class="q" id="qt" tabindex="-1">${q.q}</p>${q.ask?`<p>${q.ask}</p>`:''}<div class="visual" id="vis">${q.v}</div>${opts?`<div class="opts">${opts.map((o,i)=>`<button class="pick" data-i="${i}">${o.h}</button>`).join('')}</div>`:`<form id="form" novalidate><input class="answer" id="ans" inputmode="${q.dec?'decimal':'numeric'}" autocomplete="off" maxlength="8" aria-label="Your answer"><button class="btn">Check answer</button></form>`}</div><p class="fb" id="fb" aria-live="polite"></p><button class="btn" id="next" hidden>${!G.timed&&n===LEN?'See my stars':'Next question'}</button>`;
+  $('panel').innerHTML=`<div class="enter" style="width:100%;display:flex;flex-direction:column;align-items:center"><p class="q" id="qt" tabindex="-1">${q.q}</p>${q.ask?`<p>${q.ask}</p>`:''}<div class="visual" id="vis">${q.v}</div>${opts?`<div class="opts">${opts.map((o,i)=>`<button class="pick" data-i="${i}">${o.h}</button>`).join('')}</div>`:`<form id="form" novalidate><input class="answer" id="ans"${q.set?' hidden':''} inputmode="${q.dec?'decimal':'numeric'}" autocomplete="off" maxlength="8" aria-label="Your answer"><button class="btn">Check answer</button></form>`}</div><p class="fb" id="fb" aria-live="polite"></p><button class="btn" id="next" hidden>${!G.timed&&n===LEN?'See my stars':'Next question'}</button>`;
   $('next').onclick=next;
   if(opts){$('panel').querySelectorAll('.pick').forEach(b=>b.onclick=()=>answer(opts[b.dataset.i].v,b));$('qt').focus({preventScroll:true})}
   else{$('form').onsubmit=e=>{e.preventDefault();if(done)return;const s=$('ans').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(q.dec&&!$('ans').value.includes('.')?/,/:/(?!)/,'.').replace(/[\s,]/g,'');
-      if(!/^(\d+\.?\d*|\.\d+)$/.test(s)){fb('Type a number first.','bad');$('ans').focus();return}answer(String(+s),$('ans'))};
+      if(!/^(\d+\.?\d*|\.\d+)$/.test(s)){fb(q.set?'Move the hands first.':'Type a number first.','bad');$('ans').focus();return}answer(String(+s),$('ans'))};
     $('ans').focus({preventScroll:true})}}
 function fb(t,c){$('fb').className='fb '+c;$('fb').textContent=t}
 const YES=['Correct!','Yes, that is it!','Spot on!','You got it!'];
